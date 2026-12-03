@@ -908,7 +908,7 @@
    "brand": "Shimano",
    "cat": "brakes",
    "category": "Brakes",
-   "price": 23.0,
+   "price": 25.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -929,7 +929,7 @@
    "brand": "Vittoria",
    "cat": "tyres",
    "category": "Tyres & tubes",
-   "price": 110.0,
+   "price": 115.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -949,7 +949,7 @@
      "29mm"
     ],
     "prices": {
-     "29mm": 110.0
+     "29mm": 115.0
     }
    }
   },
@@ -959,7 +959,7 @@
    "brand": "Continental",
    "cat": "tyres",
    "category": "Tyres & tubes",
-   "price": 80.0,
+   "price": 100.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -982,10 +982,10 @@
      "28mm"
     ],
     "prices": {
-     "30mm": 80.0,
-     "23mm": 80.0,
-     "25mm": 80.0,
-     "28mm": 80.0
+     "30mm": 100.0,
+     "23mm": 100.0,
+     "25mm": 100.0,
+     "28mm": 100.0
     }
    }
   },
@@ -995,7 +995,7 @@
    "brand": "SEER",
    "cat": "cockpit",
    "category": "Cockpit parts",
-   "price": 16.0,
+   "price": 19.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1029,15 +1029,15 @@
      "Celeste on White"
     ],
     "prices": {
-     "Green": 16.0,
-     "Pink": 16.0,
+     "Green": 19.0,
+     "Pink": 19.0,
      "Black Superlite": 30.0,
-     "Photochromic Purple": 16.0,
-     "Celeste on Black": 16.0,
-     "Black Sparkle": 16.0,
-     "Black on Black": 16.0,
-     "White on White": 16.0,
-     "Celeste on White": 16.0
+     "Photochromic Purple": 19.0,
+     "Celeste on Black": 19.0,
+     "Black Sparkle": 19.0,
+     "Black on Black": 19.0,
+     "White on White": 19.0,
+     "Celeste on White": 19.0
     }
    }
   },
@@ -1047,7 +1047,7 @@
    "brand": "Shimano",
    "cat": "drivetrain",
    "category": "Drivetrain",
-   "price": 58.0,
+   "price": 62.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1068,8 +1068,8 @@
      "126 Links"
     ],
     "prices": {
-     "116 Links": 58.0,
-     "126 Links": 58.0
+     "116 Links": 62.0,
+     "126 Links": 62.0
     }
    }
   },
@@ -1141,7 +1141,7 @@
    "brand": "Michelin",
    "cat": "tyres",
    "category": "Tyres & tubes",
-   "price": 80.0,
+   "price": 85.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1164,10 +1164,10 @@
      "Black,28mm"
     ],
     "prices": {
-     "Black,30mm": 80.0,
-     "Cream,28mm": 80.0,
-     "Cream,30mm": 80.0,
-     "Black,28mm": 80.0
+     "Black,30mm": 85.0,
+     "Cream,28mm": 85.0,
+     "Cream,30mm": 85.0,
+     "Black,28mm": 85.0
     }
    }
   },
@@ -1177,7 +1177,7 @@
    "brand": "Michelin",
    "cat": "tyres",
    "category": "Tyres & tubes",
-   "price": 110.0,
+   "price": 118.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1201,10 +1201,10 @@
      "Black,28mm"
     ],
     "prices": {
-     "Black,30mm": 110.0,
-     "Cream,28mm": 110.0,
-     "Cream,30mm": 110.0,
-     "Black,28mm": 110.0
+     "Black,30mm": 118.0,
+     "Cream,28mm": 118.0,
+     "Cream,30mm": 118.0,
+     "Black,28mm": 118.0
     }
    }
   },
@@ -1214,7 +1214,7 @@
    "brand": "Elilee",
    "cat": "drivetrain",
    "category": "Drivetrain",
-   "price": 429.0,
+   "price": 469.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1252,22 +1252,22 @@
      "24mm,167.5mm"
     ],
     "prices": {
-     "DUB,145mm": 429.0,
-     "24mm,165mm": 519.0,
-     "24mm,145mm": 519.0,
-     "24mm,172.5mm": 519.0,
-     "24mm,160mm": 519.0,
-     "DUB,167.5mm": 429.0,
-     "DUB,150mm": 429.0,
-     "DUB,160mm": 429.0,
-     "DUB,155mm": 429.0,
-     "DUB,165mm": 429.0,
-     "DUB,172.5mm": 429.0,
-     "DUB,170mm": 429.0,
-     "24mm,150mm": 519.0,
-     "24mm,155mm": 519.0,
-     "24mm,170mm": 519.0,
-     "24mm,167.5mm": 519.0
+     "DUB,145mm": 469.0,
+     "24mm,165mm": 539.0,
+     "24mm,145mm": 539.0,
+     "24mm,172.5mm": 539.0,
+     "24mm,160mm": 539.0,
+     "DUB,167.5mm": 469.0,
+     "DUB,150mm": 469.0,
+     "DUB,160mm": 469.0,
+     "DUB,155mm": 469.0,
+     "DUB,165mm": 469.0,
+     "DUB,172.5mm": 469.0,
+     "DUB,170mm": 469.0,
+     "24mm,150mm": 539.0,
+     "24mm,155mm": 539.0,
+     "24mm,170mm": 539.0,
+     "24mm,167.5mm": 539.0
     }
    }
   },
@@ -1458,7 +1458,7 @@
    "brand": "Shimano",
    "cat": "brakes",
    "category": "Brakes",
-   "price": 55.0,
+   "price": 60.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1480,8 +1480,8 @@
      "140mm"
     ],
     "prices": {
-     "160mm": 55.0,
-     "140mm": 55.0
+     "160mm": 60.0,
+     "140mm": 60.0
     }
    }
   },
@@ -1491,7 +1491,7 @@
    "brand": "Shimano",
    "cat": "brakes",
    "category": "Brakes",
-   "price": 69.0,
+   "price": 75.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1513,8 +1513,8 @@
      "160mm"
     ],
     "prices": {
-     "140mm": 69.0,
-     "160mm": 69.0
+     "140mm": 75.0,
+     "160mm": 75.0
     }
    }
   },
@@ -1524,7 +1524,7 @@
    "brand": "Continental",
    "cat": "tyres",
    "category": "Tyres & tubes",
-   "price": 95.0,
+   "price": 102.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1547,10 +1547,10 @@
      "25mm"
     ],
     "prices": {
-     "28mm": 95.0,
-     "30mm": 95.0,
-     "32mm": 95.0,
-     "25mm": 95.0
+     "28mm": 102.0,
+     "30mm": 102.0,
+     "32mm": 102.0,
+     "25mm": 102.0
     }
    }
   },
@@ -1597,7 +1597,7 @@
    "brand": "Shimano",
    "cat": "cockpit",
    "category": "Cockpit parts",
-   "price": 28.0,
+   "price": 30.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1641,7 +1641,7 @@
    "brand": "Shimano",
    "cat": "cockpit",
    "category": "Cockpit parts",
-   "price": 32.0,
+   "price": 34.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1662,7 +1662,7 @@
    "brand": "WiNSPORTS",
    "cat": "nutrition",
    "category": "Nutrition",
-   "price": 23.0,
+   "price": 25.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1683,8 +1683,8 @@
      "Lemon"
     ],
     "prices": {
-     "White Grape": 23.0,
-     "Lemon": 23.0
+     "White Grape": 25.0,
+     "Lemon": 25.0
     }
    }
   },
@@ -1694,7 +1694,7 @@
    "brand": "WiNSPORTS",
    "cat": "nutrition",
    "category": "Nutrition",
-   "price": 22.0,
+   "price": 25.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1715,7 +1715,7 @@
    "brand": "Shimano",
    "cat": "drivetrain",
    "category": "Drivetrain",
-   "price": 95.0,
+   "price": 99.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1738,8 +1738,8 @@
      "11-30T"
     ],
     "prices": {
-     "11-34T": 95.0,
-     "11-30T": 95.0
+     "11-34T": 99.0,
+     "11-30T": 99.0
     }
    }
   },
@@ -1881,7 +1881,7 @@
    "brand": "CHAOYANG",
    "cat": "tyres",
    "category": "Tyres & tubes",
-   "price": 48.0,
+   "price": 52.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -1904,8 +1904,8 @@
      "28mm"
     ],
     "prices": {
-     "30mm": 48.0,
-     "28mm": 48.0
+     "30mm": 52.0,
+     "28mm": 52.0
     }
    }
   },
@@ -2327,7 +2327,7 @@
    "brand": "Vittoria",
    "cat": "tyres",
    "category": "Tyres & tubes",
-   "price": 110.0,
+   "price": 115.0,
    "unit": "",
    "badge": "",
    "purchasable": false,
@@ -2348,7 +2348,7 @@
      "29mm"
     ],
     "prices": {
-     "29mm": 110.0
+     "29mm": 115.0
     }
    }
   },
