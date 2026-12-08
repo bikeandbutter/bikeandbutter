@@ -885,7 +885,7 @@ tr.rent-pending td { background: #fffbf0; }
 
       <div class="tab-panel" id="tab-transport">
         <div class="page-header">
-          <div><div class="page-title">Bike Transport</div><div class="page-subtitle">Requests from the website. Copy the job message and forward it, then confirm with the customer once a driver is assigned.</div></div>
+          <div><div class="page-title">Bike Transport</div><div class="page-subtitle">Requests from the website. Copy the job message and forward it, then confirm with the customer once the booking is accepted.</div></div>
           <div class="page-actions"><button class="btn" onclick="loadTransport()">Refresh</button></div>
         </div>
         <div class="card"><div class="tbl-wrap"><table>
@@ -5752,7 +5752,8 @@ async function copyDriverMessage(id, btn) {
 function transportConfirmText(x) {
   return 'Hi ' + x.name + ', your bike transportation booking ' + x.ref + ' is confirmed.\n\n' +
     (x.legs || []).map(l => BNBTransport.legText(l)).join('\n\n') +
-    '\n\nTotal: S$' + Number(x.total) + ', by PayNow at pickup.\nDriver: [name, number]';
+    '\n\nTotal: S$' + Number(x.total) + ', by PayNow at pickup.\nPayNow UEN: 53521776E (Bike & Butter). Reference: ' + x.ref +
+    '\n\nWe will send you the driver details closer to the date of your trip.';
 }
 async function setTransportStatus(id, status) {
   const { error } = await sb.from('transport_bookings').update({ status }).eq('id', id);

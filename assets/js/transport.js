@@ -189,7 +189,7 @@
     btn.disabled = true; btn.textContent = "Sending…";
     function done(saved) {
       $("tr-wa").href = wa; $("tr-ref").textContent = ref; $("tr-ok-total").textContent = "S$" + total;
-      $("tr-ok-lead").textContent = saved ? "One more step: send us the summary on WhatsApp. Your booking is confirmed only when we reply with your driver details."
+      $("tr-ok-lead").textContent = saved ? "One more step: send us the summary on WhatsApp. Your booking is confirmed only when we reply to confirm it. Driver details follow closer to your trip date."
         : "We couldn't save your request online, so please send it to us on WhatsApp. All your details are already filled in. Your booking is confirmed only when we reply.";
       $("tr-wrap").hidden = true; $("tr-ok").hidden = false; window.scrollTo(0, 0);
     }
