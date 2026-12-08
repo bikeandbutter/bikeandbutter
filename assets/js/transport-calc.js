@@ -20,7 +20,7 @@
   function quoteLeg(l, now) {
     var dep = l.type !== "arrival", lines = [];
     var stops = Math.max(1, (l.stops || []).length), pax = Math.max(1, +l.pax || 1), box = Math.max(0, +l.boxes || 0);
-    lines.push([(dep ? "Departure" : "Arrival") + " base fare (1 passenger, 1 " + (dep ? "pickup" : "drop-off") + ")", P.base[dep ? "departure" : "arrival"]]);
+    lines.push([(dep ? "Home to Destination" : "Destination to Home") + " base fare (1 passenger, 1 " + (dep ? "pickup" : "drop-off") + ")", P.base[dep ? "departure" : "arrival"]]);
     if (box) lines.push(["Bike box × " + box, box * P.box]);
     if (pax > 1) lines.push(["Extra passenger × " + (pax - 1), (pax - 1) * P.pax]);
     if (stops > 1) lines.push(["Extra stop × " + (stops - 1), (stops - 1) * P.stop]);
@@ -35,12 +35,18 @@
     if (!d) return "";
     return new Date(d + "T12:00:00+08:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Singapore" });
   }
-  /* Job details block used in both WhatsApp messages */
+  /* Job details block used in both WhatsApp messages. l.dest is set only when the destination is not Changi Airport. */
   function legText(l) {
-    var dep = l.type !== "arrival";
-    var out = [dep ? "DEPARTURE (to Changi Airport)" : "ARRIVAL (from Changi Airport)"];
-    if (dep) out.push("Pickup: " + day(l.pickup_date) + ", " + l.pickup_time);
-    out.push("Flight: " + l.flight_no + (l.terminal ? " (" + l.terminal + ")" : "") + (dep ? " departs " : " lands ") + day(l.flight_date) + ", " + l.flight_time);
+    var dep = l.type !== "arrival", d = l.dest;
+    var place = d ? (d.name ? d.name + ", " : "") + "S(" + d.postal + ")" : "Changi Airport";
+    var out = [dep ? "HOME TO DESTINATION (to " + place + ")" : "DESTINATION TO HOME (from " + place + ")"];
+    if (d) {
+      out.push("Pickup: " + day(dep ? l.pickup_date : l.flight_date) + ", " + (dep ? l.pickup_time : l.flight_time));
+      if (l.note) out.push("Trip details: " + l.note);
+    } else {
+      if (dep) out.push("Pickup: " + day(l.pickup_date) + ", " + l.pickup_time);
+      out.push("Flight: " + l.flight_no + (l.terminal ? " (" + l.terminal + ")" : "") + (dep ? " departs " : " lands ") + day(l.flight_date) + ", " + l.flight_time);
+    }
     out.push("Passengers: " + l.pax + " | Bike boxes: " + l.boxes);
     (l.stops || []).forEach(function (s, i) {
       var who = [s.name, s.phone].filter(Boolean).join(" ");
