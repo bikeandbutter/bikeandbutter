@@ -98,6 +98,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   .header-link { display: inline-block; }
   .brand img { height: 44px; }
 }
+.header-link.header-link-wide { display: none; white-space: nowrap; }
+@media (min-width: 1080px) { .header-link.header-link-wide { display: inline-block; } }
 
 /* ---- Menu overlay -------------------------------------------------------- */
 .menu-overlay {

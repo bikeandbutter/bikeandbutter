@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.className += " js";</script>
+  <title>Bike Transportation to Changi Airport — Bike & Butter</title>
+  <meta name="description" content="Airport transfers for you and your bike box in Singapore. Get an instant itemised quote for Changi Airport departures and arrivals, up to 4 passengers and 4 bike boxes.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://bikeandbutter.com/transport/">
+  <meta name="theme-color" content="#121212">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bike Transportation to Changi Airport — Bike & Butter">
+  <meta property="og:description" content="Airport transfers for you and your bike box in Singapore. Get an instant itemised quote for Changi Airport departures and arrivals, up to 4 passengers and 4 bike boxes.">
+  <meta property="og:image" content="https://bikeandbutter.com/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/store.css">
+  <style>
+.tr{max-width:1160px;margin:0 auto}
+.tr-intro{display:grid;gap:16px;margin-bottom:36px}
+.tr-grid{display:grid;gap:36px}
+.tr-grid>*{min-width:0}
+.tr-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tr-choice label{cursor:pointer}
+.tr-choice input{position:absolute;opacity:0}
+.tr-choice span{display:block;text-align:center;border:1px solid var(--line);border-radius:3px;padding:14px 8px}
+.tr-choice input:checked+span{background:var(--paper);color:#111;border-color:var(--paper)}
+.tr-choice input:focus-visible+span{outline:1px solid var(--yellow);outline-offset:3px}
+.tr-check{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;font-size:14px;line-height:1.45;cursor:pointer}
+.tr-check input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--yellow)}
+.tr-leg{border-top:1px solid var(--line);padding-top:24px;margin-bottom:12px}
+.tr-leg[hidden]{display:none}
+.tr-h{font-weight:300;font-size:1.35rem;margin-bottom:18px}
+.tr-row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tr-row>*{min-width:0}
+.tr .field input{color-scheme:dark;min-width:0;height:52px}
+.tr .field textarea{color-scheme:dark}
+@media(max-width:480px){.tr-row{grid-template-columns:1fr}}
+.tr-tip,.tr-note{font-size:13px;line-height:1.5;margin:0 0 18px;color:var(--muted)}
+.tr-tip{color:var(--yellow);border:1px solid rgba(248,204,10,.4);border-radius:3px;padding:12px 14px}
+.tr-tip[hidden]{display:none}
+.tr-step{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-bottom:10px}
+.tr-step strong{display:block;font-weight:400}
+.tr-step span{font-size:12.5px}
+.tr-ctl{display:flex;align-items:center;gap:6px}
+.tr-ctl button{width:44px;height:44px;border:1px solid var(--line);border-radius:3px;background:none;font-size:20px;cursor:pointer}
+.tr-ctl button:disabled{opacity:.3;cursor:default}
+.tr-ctl output{min-width:30px;text-align:center;font-size:18px}
+.tr-stop{margin-top:18px}
+.tr-stop-h{display:flex;justify-content:space-between;margin-bottom:10px}
+.tr-del{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12.5px}
+.tr-add{margin-bottom:18px}
+.tr-add[hidden]{display:none}
+.tr-sum{border:1px solid var(--line);border-radius:4px;padding:20px;align-self:start}
+.tr-sum dl{margin:6px 0 18px}
+.tr-sum dl div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tr-total{display:flex;justify-content:space-between;align-items:baseline;font-size:30px;font-weight:300;margin:4px 0}
+.tr-fine{font-size:12.5px;color:var(--muted);line-height:1.5}
+.tr-bar{position:sticky;bottom:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border-top:1px solid var(--line);padding:12px 72px 12px 0;font-size:20px}
+.tr-info{display:grid;gap:36px;margin-top:64px;border-top:1px solid var(--line);padding-top:36px}
+.tr-info>*{min-width:0}
+.tr-info h2{font-weight:300;font-size:1.35rem;margin-bottom:14px}
+.tr-info table{width:100%;border-collapse:collapse;font-size:14px}
+.tr-info td{padding:9px 0;border-bottom:1px solid var(--line)}
+.tr-info td+td{text-align:right}
+.tr-info ul{list-style:disc;padding-left:18px;font-size:14px;color:#cfcfca}
+.tr-info li{margin-bottom:8px}
+#tr-ok[hidden],#tr-wrap[hidden]{display:none}
+@media(min-width:960px){.tr-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:64px}.tr-sum{position:sticky;top:100px}.tr-bar{display:none}.tr-info{grid-template-columns:1fr 1fr;gap:64px}}
+</style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZQJRHN886Z"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZQJRHN886Z');
+  </script>
+</head>
+<body class="page-shell">
+
+<!-- @header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <div class="header-l">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-overlay" aria-label="Open menu"><span class="bars"></span><span class="label">Menu</span></button>
+      <a class="header-link label" href="/shop/">Shop</a>
+      <a class="header-link label" href="/workshop/">Services</a>
+      <a class="header-link header-link-wide label" href="/transport/">Bike Transportation</a>
+    </div>
+    <a class="brand" href="/" aria-label="Bike &amp; Butter — home">
+      <img src="/assets/img/logo-light-480.webp" alt="Bike &amp; Butter" width="480" height="280">
+    </a>
+    <div class="header-r">
+      <a class="header-link label" href="/contact/">Contact</a>
+      <a class="icon-btn bag-btn" href="/checkout/" data-cart-open aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5h15v11h-15zM8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg><span class="count" data-cart-count hidden>0</span></a>
+      <a class="btn btn-glass header-book" href="/book/">Book</a>
+    </div>
+  </div>
+</header>
+<nav class="menu-overlay" id="menu-overlay" aria-label="Main menu" hidden>
+  <div class="menu-links">
+    <a href="/shop/">Shop <span class="label">All</span></a>
+    <a href="/#brands">Brands <span class="label">3</span></a>
+    <a class="sub" href="/8lien/">8LIEN — carbon wheels</a>
+    <a class="sub" href="/rstri/">RSTRI — cockpit adapters</a>
+    <a class="sub" href="/evr/">EVR — apparel</a>
+    <a class="sub" href="/parts/">Parts &amp; more</a>
+    <a href="/workshop/">Services</a>
+    <a href="/rent/">Bike box rental</a>
+    <a href="/transport/">Bike Transportation</a>
+    <a href="/marketplace/">Bikes for sale</a>
+    <a href="/#visit">Visit by appointment</a>
+    <a href="/help/">Help &amp; FAQ</a>
+    <a href="/contact/">Contact</a>
+  </div>
+  <div class="menu-side">
+    <a class="btn btn-light" href="/book/">Book a service</a>
+    <address>
+      491 Jurong West Avenue 1<br>Singapore 640491<br>By appointment only<br>Mon–Fri, 9am–6pm<br>
+      <a href="https://wa.me/6587222610" target="_blank" rel="noopener">+65 8722 2610</a><br>
+      <a href="https://www.instagram.com/bikeandbutter/" target="_blank" rel="noopener">@bikeandbutter</a>
+    </address>
+  </div>
+</nav>
+<!-- @/header -->
+
+<main id="main" class="cpage">
+  <div class="tr">
+    <header class="tr-intro">
+      <p class="label label-muted">Bike transportation</p>
+      <h1 class="display">You and your bike box, to and from Changi</h1>
+      <p class="clead">Fill in your trip and see the price straight away. Send it to us and we will confirm your driver on WhatsApp.</p>
+    </header>
+
+    <div id="tr-wrap">
+      <div class="tr-grid">
+        <form id="tr-form" novalidate>
+          <div class="tr-choice" role="radiogroup" aria-label="Trip direction">
+            <label><input type="radio" name="direction" value="departure" checked><span class="label">To the airport</span></label>
+            <label><input type="radio" name="direction" value="arrival"><span class="label">From the airport</span></label>
+          </div>
+          <label class="tr-check"><input type="checkbox" id="tr-round"><span>Round trip: add the return journey too</span></label>
+          <section class="tr-leg" id="tr-leg1"></section>
+          <section class="tr-leg" id="tr-leg2" hidden></section>
+          <p class="tr-note">Up to 4 passengers and 4 bike boxes per vehicle. Need more? <a href="https://wa.me/6587222610?text=Hi%20Bike%20%26%20Butter%2C%20I%20need%20bike%20transportation%20for%20a%20bigger%20group." target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp us</a>.</p>
+
+          <section class="tr-leg">
+            <h2 class="tr-h">Your details</h2>
+            <label class="field"><span class="label label-muted">Your name *</span><input name="name" autocomplete="name" maxlength="120"></label>
+            <div class="tr-row">
+              <label class="field"><span class="label label-muted">WhatsApp number *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></label>
+              <label class="field"><span class="label label-muted">Email (optional)</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
+            </div>
+            <label class="field"><span class="label label-muted">Remarks (optional)</span><textarea name="remarks" maxlength="1000"></textarea></label>
+            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <label class="tr-check"><input type="checkbox" name="agree"><span>I accept the <a href="#tr-terms" style="text-decoration:underline">booking terms</a>, including waiting charges and the S$20 fee for cancelling within 24 hours of pickup, and have read the <a href="/privacy/" target="_blank" rel="noopener" style="text-decoration:underline">Privacy Policy</a>. *</span></label>
+            <button class="btn btn-light" id="tr-submit" type="submit" style="width:100%;padding:20px">Send booking request</button>
+            <p class="ferr" id="tr-err" role="alert"></p>
+          </section>
+          <div class="tr-bar"><span class="label label-muted">Your quote</span><strong id="tr-bar-total">S$55</strong></div>
+        </form>
+
+        <aside class="tr-sum" aria-label="Your quote">
+          <div id="tr-lines"></div>
+          <div class="tr-total"><span>Total</span><span id="tr-total">S$55</span></div>
+          <p class="tr-fine" id="tr-est"></p>
+          <p class="tr-fine">No deposit. Pay by PayNow when your driver picks you up.</p>
+        </aside>
+      </div>
+    </div>
+
+    <div class="csuccess" id="tr-ok" hidden>
+      <p class="label">Almost done · <span id="tr-ref"></span> · <span id="tr-ok-total"></span></p>
+      <p class="clead" id="tr-ok-lead"></p>
+      <a class="btn btn-light" id="tr-wa" href="https://wa.me/6587222610" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <a class="btn btn-line" href="/">Back to home</a>
+    </div>
+
+    <div class="tr-info">
+      <section>
+        <h2>Fares</h2>
+        <table>
+          <tr><td>To the airport (1 passenger, 1 pickup)</td><td>S$55</td></tr>
+          <tr><td>From the airport (1 passenger, 1 drop-off)</td><td>S$65</td></tr>
+          <tr><td>Each bike box</td><td>+S$5</td></tr>
+          <tr><td>Each extra passenger</td><td>+S$5</td></tr>
+          <tr><td>Each extra stop</td><td>+S$10</td></tr>
+          <tr><td>Pickup within 72 hours of booking</td><td>+S$30</td></tr>
+          <tr><td>00:00 to 05:59</td><td>+S$15</td></tr>
+          <tr><td>06:00 to 07:29</td><td>+S$10</td></tr>
+          <tr><td>07:30 to 09:29</td><td>+S$5</td></tr>
+          <tr><td>09:30 to 17:59</td><td>No surcharge</td></tr>
+          <tr><td>18:00 to 22:29</td><td>+S$5</td></tr>
+          <tr><td>22:30 to 23:59</td><td>+S$10</td></tr>
+        </table>
+        <p class="tr-fine" style="margin-top:10px">Time surcharges follow your pickup time, or your scheduled landing time for arrivals.</p>
+      </section>
+      <section id="tr-terms">
+        <h2>Booking terms</h2>
+        <ul>
+          <li>A request is not a booking. It is confirmed only when we reply with your confirmation, and it depends on a driver being available.</li>
+          <li>Payment is by PayNow to Bike &amp; Butter at pickup. No deposit is needed.</li>
+          <li>Free waiting: 10 minutes at each pickup address for departures, and 60 minutes after landing for arrivals. After that, S$10 for every 15 minutes or part of it.</li>
+          <li>Cancelling within 24 hours of your pickup time costs S$20.</li>
+          <li>If your flight is delayed or changed, WhatsApp us as soon as you can. A flight landing more than 3 hours late may need to be re-confirmed and re-quoted.</li>
+          <li>We suggest a pickup at least 3 hours before your flight departs. Please allow extra time for traffic and bike box check-in.</li>
+          <li>Please give accurate flight, address, passenger and box details. Changes may change the price or the vehicle needed.</li>
+          <li>Pack your bike securely in its box. Report any loss or damage to us within 24 hours, with photos.</li>
+        </ul>
+        <p class="tr-fine">Need a bike box too? <a href="/rent/" style="text-decoration:underline">Rent one from us</a>.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- @footer -->
+<footer class="site-footer">
+  <div class="footer-in">
+    <div class="footer-grid">
+      <div class="footer-col footer-news">
+        <h3>Newsletter</h3>
+        <p class="lead">A few emails a year: bikes for sale, restocks and workshop holiday closures. No spam.</p>
+        <form data-newsletter novalidate>
+          <div class="nl-row">
+            <input type="email" name="email" placeholder="Email address" autocomplete="email" required aria-label="Email address">
+            <button type="submit">Subscribe</button>
+          </div>
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="nl-consent"><input type="checkbox" name="consent" required> <span>I agree to receive emails from Bike &amp; Butter and understand I can unsubscribe at any time.</span></label>
+          <p class="nl-msg" role="status" aria-live="polite"></p>
+        </form>
+        <address>
+          491 Jurong West Avenue 1, Singapore 640491<br>
+          By appointment only, Mon–Fri, 9am–6pm<br>
+          <a href="https://wa.me/6587222610" target="_blank" rel="noopener">+65 8722 2610</a> ·
+          <a href="https://www.instagram.com/bikeandbutter/" target="_blank" rel="noopener">@bikeandbutter</a>
+        </address>
+      </div>
+      <div class="footer-col">
+        <h3>Support</h3>
+        <ul>
+          <li><a href="/workshop/">Workshop</a></li>
+          <li><a href="/book/">Book a service</a></li>
+          <li><a href="/rent/">Bike box rental</a></li>
+          <li><a href="/transport/">Bike Transportation</a></li>
+          <li><a href="/help/">Help &amp; FAQ</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="https://wa.me/6587222610" target="_blank" rel="noopener">WhatsApp us</a></li>
+          <li><a href="/#visit">Visit by appointment</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/shop/">Shop all</a></li>
+          <li><a href="/8lien/">8LIEN</a></li>
+          <li><a href="/rstri/">RSTRI</a></li>
+          <li><a href="https://www.instagram.com/rstri_sg/" target="_blank" rel="noopener">RSTRI Singapore on Instagram</a></li>
+          <li><a href="/evr/">EVR</a></li>
+          <li><a href="/parts/">Parts &amp; more</a></li>
+          <li><a href="/marketplace/">Bikes for sale</a></li>
+          <li><a href="https://shopee.sg/shop/1784141511" target="_blank" rel="noopener">Shopee</a></li>
+          <li><a href="https://www.lazada.sg/shop/bike-butter/" target="_blank" rel="noopener">Lazada</a></li>
+          <li><a href="https://www.carousell.sg/u/bikeandbutter/" target="_blank" rel="noopener">Carousell</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Bike &amp; Butter</span>
+      <span>Bringing 8LIEN, RSTRI and EVR to Singapore</span>
+      <span><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · SGD</span>
+    </div>
+  </div>
+</footer>
+<a class="chat-fab" href="https://wa.me/6587222610?text=Hi%20Bike%20%26%20Butter%2C%20I%27d%20like%20to%20ask%20about%20" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8.2L5.6 21.6A.8.8 0 0 1 4.300 21v-3A3 3 0 0 1 2 15V6a3 3 0 0 1 3-3Zm3 6.200a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400Zm4 0a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400Zm4 0a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400Z"/></svg>
+</a>
+<!-- @/footer -->
+
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/store.js" defer></script>
+<script src="/assets/js/transport-calc.js" defer></script>
+<script src="/assets/js/transport.js" defer></script>
+</body>
+</html>

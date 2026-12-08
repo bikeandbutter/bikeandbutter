@@ -21,6 +21,7 @@ const PAGES = [
   ["/workshop/", ["workshop/index.html"]],
   ["/book/", ["book/index.html"]],
   ["/rent/", ["rent/index.html", "assets/js/rent.js"]],
+  ["/transport/", ["transport/index.html", "assets/js/transport-calc.js"]],
   ["/contact/", ["contact/index.html"]],
   ["/help/", ["help/index.html", "assets/data/faq.json"]],
   ["/terms/", ["terms/index.html"]],

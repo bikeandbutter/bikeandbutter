@@ -537,6 +537,7 @@ tr.rent-pending td { background: #fffbf0; }
         <div class="nav-group-label">Inbox</div>
         <button class="nav-item" data-tab="bookings" onclick="switchTab('bookings')"><span class="nav-icon">BKG</span> Bookings <span class="nav-badge" id="bkPendingBadge" style="display:none"></span></button>
         <button class="nav-item" data-tab="enquiries" onclick="switchTab('enquiries')"><span class="nav-icon">ENQ</span> Enquiries <span class="nav-badge" id="enqNewBadge" style="display:none"></span></button>
+        <button class="nav-item" data-tab="transport" onclick="switchTab('transport')"><span class="nav-icon">TRN</span> Bike Transport <span class="nav-badge" id="trNewBadge" style="display:none"></span></button>
         <button class="nav-item" data-tab="rentals" onclick="switchTab('rentals')"><span class="nav-icon">BOX</span> Bike Box Rentals <span class="nav-badge" id="rentPendingBadge" style="display:none"></span></button>
       </div>
       <div class="nav-group">
@@ -880,6 +881,17 @@ tr.rent-pending td { background: #fffbf0; }
             <tbody id="enquiryRows"><tr><td colspan="7" class="cell-muted">Loading…</td></tr></tbody>
           </table></div>
         </div>
+      </div>
+
+      <div class="tab-panel" id="tab-transport">
+        <div class="page-header">
+          <div><div class="page-title">Bike Transport</div><div class="page-subtitle">Requests from the website. Copy the job message and forward it, then confirm with the customer once a driver is assigned.</div></div>
+          <div class="page-actions"><button class="btn" onclick="loadTransport()">Refresh</button></div>
+        </div>
+        <div class="card"><div class="tbl-wrap"><table>
+          <thead><tr><th>Received</th><th>Customer</th><th>Trip</th><th>Quote</th><th>Status</th><th></th></tr></thead>
+          <tbody id="transportRows"><tr><td colspan="6" class="cell-muted">Loading…</td></tr></tbody>
+        </table></div></div>
       </div>
 
       <div class="tab-panel" id="tab-rentals">
@@ -1646,6 +1658,7 @@ tr.rent-pending td { background: #fffbf0; }
   </div>
 </div>
 
+<script src="/assets/js/transport-calc.js"></script>
 <script>
 const SUPABASE_URL = 'https://aneuljjitpxjvsfucwkq.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_3HBGJIBmOxzpks_WV2YH9Q_ogbuU9UP';
@@ -1738,11 +1751,12 @@ function switchTab(tab) {
   if (panel) panel.classList.add('active');
   const navBtn = document.querySelector('.nav-item[data-tab="' + tab + '"]');
   if (navBtn) navBtn.classList.add('active');
-  const titles = { dashboard: 'Dashboard', crm: 'Customers & Bikes', servicing: 'Servicing', invoices: 'Invoices', quotations: 'Quotations', bookings: 'Bookings', enquiries: 'Enquiries', rentals: 'Bike Box Rentals', listings: 'Bikes for Sale', sales: 'Sales', products: 'Products & Stock', accounting: 'Accounting', settings: 'Settings' };
+  const titles = { dashboard: 'Dashboard', crm: 'Customers & Bikes', servicing: 'Servicing', invoices: 'Invoices', quotations: 'Quotations', bookings: 'Bookings', enquiries: 'Enquiries', transport: 'Bike Transport', rentals: 'Bike Box Rentals', listings: 'Bikes for Sale', sales: 'Sales', products: 'Products & Stock', accounting: 'Accounting', settings: 'Settings' };
   document.getElementById('topbarTitle').textContent = titles[tab] || tab;
   if (tab === 'servicing') loadServicingList();
   if (tab === 'listings') loadListings();
   if (tab === 'rentals') loadRentals();
+  if (tab === 'transport') loadTransport();
 }
 
 async function loadAll() {
@@ -1762,6 +1776,7 @@ async function loadAll() {
     await loadQuotations();
     await loadBookings();
     await loadEnquiries();
+    await loadTransport();
     await loadProducts();
     renderDashboard(); // re-run now that PRODUCTS/VARIANTS are loaded (low stock panel needs them)
     await loadPurchases();
@@ -5672,6 +5687,84 @@ async function convertEnquiryToQuote(id) {
   await openDocEditor('quote', null, { enquiry: x });
 }
 
+
+/* ============ BIKE TRANSPORT ============ */
+let TRANSPORT = [], trFee = null;
+const TR_STATUSES = [['new','New'],['sent','Sent to driver team'],['confirmed','Confirmed'],['completed','Completed'],['cancelled','Cancelled']];
+async function loadTransport() {
+  const tbody = document.getElementById('transportRows');
+  const [{ data, error }, fee] = await Promise.all([
+    sb.from('transport_bookings').select('*').order('created_at', { ascending: false }),
+    sb.from('app_settings').select('value').eq('key', 'transport_fee').maybeSingle()
+  ]);
+  TRANSPORT = error ? [] : (data || []);
+  const v = fee.data ? parseFloat(fee.data.value) : NaN;
+  trFee = isNaN(v) ? null : v;
+  if (error) { tbody.innerHTML = '<tr><td colspan="6" class="cell-muted">Could not load: ' + escapeHtml(error.message) + '</td></tr>'; return; }
+  renderTransport();
+}
+function trCheckedTotal(x) {
+  return (x.legs || []).reduce((a, l) => a + BNBTransport.quoteLeg(l, new Date(x.created_at)).total, 0);
+}
+function renderTransport() {
+  const tbody = document.getElementById('transportRows');
+  const badge = document.getElementById('trNewBadge'), n = TRANSPORT.filter(x => x.status === 'new').length;
+  badge.textContent = n; badge.style.display = n ? '' : 'none';
+  if (!TRANSPORT.length) { tbody.innerHTML = '<tr><td colspan="6" class="cell-muted">No requests yet</td></tr>'; return; }
+  tbody.innerHTML = TRANSPORT.map(x => {
+    const trip = (x.legs || []).map(l => escapeHtml(BNBTransport.legText(l))).join('<br><br>').replace(/\n/g, '<br>');
+    const check = trCheckedTotal(x);
+    return `<tr>
+      <td class="cell-muted">${new Date(x.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' })}<br>${new Date(x.created_at).toLocaleTimeString('en-SG', { hour: 'numeric', minute: '2-digit' })}</td>
+      <td class="cell-strong">${escapeHtml(x.name)}<br><span class="cell-muted">${escapeHtml(x.mobile)}</span><br><span class="cell-muted">${escapeHtml(x.ref)}</span></td>
+      <td style="min-width:260px;font-size:12px">${trip}${x.remarks ? '<br><br>Remarks: ' + escapeHtml(x.remarks) : ''}</td>
+      <td class="cell-strong">S$${Number(x.total)}${Math.abs(check - x.total) > 0.01 ? '<br><span style="color:#b0392c;font-size:11px">Check: fare works out to S$' + check + '</span>' : ''}</td>
+      <td><select class="qt-status" onchange="setTransportStatus('${x.id}', this.value)">${TR_STATUSES.map(([v, l]) => `<option value="${v}" ${x.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-primary btn-sm" onclick="copyDriverMessage('${x.id}', this)">Copy job message</button><br>
+        <a class="btn btn-ghost btn-sm" href="${waUrl(x.mobile, transportConfirmText(x))}" target="_blank" rel="noopener">Confirm to customer</a>
+        <button class="btn btn-ghost btn-sm" onclick="deleteTransport('${x.id}')">${ICON_TRASH}</button>
+      </td></tr>`;
+  }).join('');
+}
+function driverMessage(x) {
+  const legs = x.legs || [];
+  const out = ['New job: ' + x.ref, 'Customer: ' + x.name + ' ' + x.mobile, ''];
+  legs.forEach((l, i) => {
+    const fare = Number(l.fare);
+    out.push(BNBTransport.legText(l));
+    if (BNBTransport.quoteLeg(l, new Date(x.created_at)).lines.some(r => r[0].indexOf('Urgent') === 0)) out.push('URGENT job');
+    out.push('Job fare: S$' + (fare - trFee) + ' (B&B fee S$' + trFee + ' deducted)', '');
+  });
+  if (x.remarks) out.push('Remarks: ' + x.remarks, '');
+  if (legs.length > 1) out.push('Total for both jobs: S$' + (Number(x.total) - trFee * legs.length), '');
+  out.push('Please confirm and send the driver name and number.');
+  return out.join('\n');
+}
+async function copyDriverMessage(id, btn) {
+  const x = TRANSPORT.find(t => t.id === id);
+  if (!x) return;
+  if (trFee === null) { alert('The transport fee setting is missing. Run the one-line setup SQL, then press Refresh.'); return; }
+  const text = driverMessage(x);
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = 'Copy job message'; }, 2000); }
+  catch (e) { prompt('Copy the job message:', text); }
+}
+function transportConfirmText(x) {
+  return 'Hi ' + x.name + ', your bike transportation booking ' + x.ref + ' is confirmed.\n\n' +
+    (x.legs || []).map(l => BNBTransport.legText(l)).join('\n\n') +
+    '\n\nTotal: S$' + Number(x.total) + ', by PayNow at pickup.\nDriver: [name, number]';
+}
+async function setTransportStatus(id, status) {
+  const { error } = await sb.from('transport_bookings').update({ status }).eq('id', id);
+  if (error) alert('Could not update: ' + error.message);
+  await loadTransport();
+}
+async function deleteTransport(id) {
+  if (!confirm('Delete this transport request? Cannot be undone.')) return;
+  const { error } = await sb.from('transport_bookings').delete().eq('id', id);
+  if (error) alert('Could not delete: ' + error.message);
+  await loadTransport();
+}
 
 /* ===== Bike box rentals (reads/writes the "Bike Box Rentals" Google Calendar through the Apps Script web app) ===== */
 const RENTAL_API = 'https://script.google.com/macros/s/AKfycbwLRfCkvnc8yGdTzn9zfA8nmNKa4g7MngkB_DOFwVHBMNQm96Sh6kGtgsRxG0eikTxG5Q/exec';
