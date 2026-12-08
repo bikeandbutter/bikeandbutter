@@ -74,7 +74,14 @@
     });
     return l;
   }
-  /* Put people, boxes, stops and luggage back after a leg is rebuilt */
+  /* Rebuild a trip (other direction or destination type) without losing what was typed */
+  function rebuild(el, type, other) {
+    var a = read(el), typed = {};
+    [].forEach.call(el.querySelectorAll("[data-k]"), function (i) { if (!i.closest(".tr-stop") && i.value) typed[i.dataset.k] = i.value; });
+    build(el, type, other); carry(el, a);
+    [].forEach.call(el.querySelectorAll("[data-k]"), function (i) { if (!i.closest(".tr-stop") && typed[i.dataset.k]) i.value = typed[i.dataset.k]; });
+  }
+  /* Put people, boxes and stops into a trip */
   function carry(el, a) {
     setStep(el, "pax", a.pax); setStep(el, "boxes", a.boxes);
     a.stops.forEach(function (s, i) {
@@ -82,7 +89,6 @@
       var row = el.querySelectorAll(".tr-stop")[i];
       ["address", "name", "phone"].forEach(function (k) { row.querySelector('[data-k="' + k + '"]').value = s[k] || ""; });
     });
-    el.querySelector('[data-k="luggage"]').value = a.luggage || "";
     renumber(el);
   }
   function setDest(el, d) {
@@ -139,14 +145,14 @@
   function openReturn() {
     var a = read(legs[0]), b = legs[1];
     build(b, a.type === "departure" ? "arrival" : "departure", !!a.dest);
-    carry(b, a); setDest(b, a.dest);
+    carry(b, a); b.querySelector('[data-k="luggage"]').value = a.luggage || ""; setDest(b, a.dest);
   }
   form.addEventListener("change", function (e) {
     if (!e.target.matches("[data-other]")) return;
     var el = e.target.closest(".tr-leg"), other = e.target.checked;
-    e.target.checked = !other; var a = read(el); /* read the fields as they were */
-    build(el, a.type, other); carry(el, a);
-    if (el === legs[0] && round.checked) openReturn();
+    e.target.checked = !other; /* read the fields as they were */
+    rebuild(el, typeOf(el), other);
+    if (el === legs[0] && round.checked) { rebuild(legs[1], typeOf(legs[1]), other); setDest(legs[1], read(legs[0]).dest); }
     update();
     if (other) el.querySelector('[data-k="dest_postal"]').focus();
   });
@@ -157,9 +163,8 @@
   }
   [].forEach.call(form.elements.direction, function (r) {
     r.addEventListener("change", function () {
-      var a = read(legs[0]);
-      build(legs[0], r.value, !!a.dest); carry(legs[0], a); setDest(legs[0], a.dest);
-      if (round.checked) openReturn();
+      rebuild(legs[0], r.value, !!read(legs[0]).dest);
+      if (round.checked) rebuild(legs[1], r.value === "departure" ? "arrival" : "departure", !!read(legs[1]).dest);
       update();
     });
   });
@@ -179,7 +184,7 @@
       var need = l.dest ? (l.type === "departure" ? ["pickup_date", "pickup_time"] : ["flight_date", "flight_time"])
         : ["flight_no", "flight_date", "flight_time"].concat(l.type === "departure" ? ["pickup_date", "pickup_time"] : []);
       for (var i = 0; i < need.length; i++) if (!l[need[i]]) return fail("Please fill in all the date, time and flight details for your " + name + ".", el.querySelector('[data-k="' + need[i] + '"]'));
-      for (var s = 0; s < l.stops.length; s++) if (!/\b\d{6}\b/.test(l.stops[s].address))
+      for (var s = 0; s < l.stops.length; s++) if (!/(^|\D)\d{6}(\D|$)/.test(l.stops[s].address))
         return fail("Please enter a 6-digit postal code for every stop on your " + name + ".", el.querySelectorAll('[data-k="address"]')[s]);
       if (T.at(T.jobDate(l), T.jobTime(l)) < new Date()) return fail("The " + name + " date and time has already passed.", el.querySelector('[data-k$="_date"]'));
       if (!l.dest && l.type === "departure" && T.at(l.pickup_date, l.pickup_time) >= T.at(l.flight_date, l.flight_time))
