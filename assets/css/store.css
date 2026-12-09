@@ -236,9 +236,16 @@
 .page-hero .page-hero-in .brand-mark { position: static; width: 72px; height: 72px; filter: none; border-radius: 50%; background: #fff; }
 .cards.cw-grid .card-img-text { align-content: center; }
 @media (max-width: 599px) { .cards.cw-grid .card-info .row { flex-direction: column; gap: 3px; } .cards.cw-grid .card-img-text { padding: 16px; gap: 12px; } .cards.cw-grid .card-img-text p { font-size: 13px; } .cards.cw-grid .card-img-text .btn { padding: 10px; } }
-.pgrid-dark .pfig { background: #000; }
+/* CosmicWorks artwork has the brand logo top-left, so the Pre-order tag sits bottom-left */
+.card-cw .tag, .pgrid-cw .pgallery .tag { top: auto; bottom: 16px; left: 16px; right: auto; }
+.pgrid-cw .pgallery, .pgrid-cw .pfig { background: #fff; }
+@media (max-width: 599px) { .card-cw .tag { bottom: 8px; left: 8px; font-size: 9px; padding: 4px 6px; } }
+.card-cw .tag { background: #111; color: #fff; }
+/* single-photo products: no thumbnail gutter, and the photo stays in view while reading */
+@media (min-width: 900px) { .pgallery.pgallery-one { padding-left: 0; position: sticky; top: 84px; align-self: start; } }
 .bsec.light .feats { border-color: var(--line-dark); }
 .bsec.light .feat { border-color: var(--line-dark); }
 .bsec.light .feat p, .bsec.light .feat .num { color: #555; }
 @media (max-width: 699px) { .page-hero.cw-hero { min-height: 0; align-content: start; background: #000; } .cw-hero::after { display: none; } .page-hero.cw-hero picture img { position: static; width: 100%; height: auto; } }
 @media (min-width: 900px) { .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; } }
+.pgrid-cw { background: #fff; }

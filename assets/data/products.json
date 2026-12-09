@@ -3035,18 +3035,18 @@
    "brand": "CosmicWorks",
    "cat": "cockpit",
    "category": "Cockpit parts",
-   "price": 95,
-   "unit": "pair",
+   "price": 80,
+   "unit": "piece",
    "badge": "Pre-order",
    "purchasable": false,
-   "summary": "Extension grips with a built-in mount for SRAM Wireless Blips.",
+   "summary": "Extension grip with a built-in mount for SRAM Wireless Blips.",
    "benefits": [
     "Blips sit inside the grip",
     "Paddle-style shift lever",
     "For round 22 or 24 mm extensions"
    ],
    "included": [
-    "One pair (left and right) of grips",
+    "One grip, sold individually",
     "SRAM Wireless Blips are not included"
    ],
    "description": [
@@ -3099,18 +3099,18 @@
    "brand": "CosmicWorks",
    "cat": "cockpit",
    "category": "Cockpit parts",
-   "price": 100,
-   "unit": "pair",
+   "price": 90,
+   "unit": "piece",
    "badge": "Pre-order",
    "purchasable": false,
-   "summary": "Screw-secured extension grips for SRAM Wireless Blips, with three thumb cap angles.",
+   "summary": "Screw-secured extension grip for SRAM Wireless Blips, with three thumb cap angles.",
    "benefits": [
     "Three interchangeable thumb cap angles",
     "Secured entirely with screws",
     "Blips sit inside the grip"
    ],
    "included": [
-    "One pair (left and right) of grips",
+    "One grip, sold individually",
     "Three thumb cap angles to choose from",
     "SRAM Wireless Blips are not included"
    ],
@@ -3165,17 +3165,17 @@
    "cat": "cockpit",
    "category": "Cockpit parts",
    "price": 100,
-   "unit": "pair",
+   "unit": "piece",
    "badge": "Pre-order",
    "purchasable": false,
-   "summary": "Base bar grips with a built-in Blips mount, so you can shift while holding the bar.",
+   "summary": "Base bar grip with a built-in Blips mount, so you can shift while holding the bar.",
    "benefits": [
     "Shift from the base bar",
     "For round sections of 23.5 to 25 mm",
     "Needs over 73 mm of mounting length"
    ],
    "included": [
-    "One pair (left and right) of mounts",
+    "One mount, sold individually",
     "SRAM Wireless Blips, base bar and brake levers are not included"
    ],
    "description": [
@@ -3227,7 +3227,7 @@
    "cat": "cockpit",
    "category": "Cockpit parts",
    "price": 100,
-   "unit": "pair",
+   "unit": "piece",
    "badge": "Pre-order",
    "purchasable": false,
    "summary": "The compact base bar mount: easier to hold with smaller hands and needs less length.",
@@ -3237,7 +3237,7 @@
     "Shift from the base bar"
    ],
    "included": [
-    "One pair (left and right) of mounts",
+    "One mount, sold individually",
     "SRAM Wireless Blips, base bar and brake levers are not included"
    ],
    "description": [
@@ -3295,7 +3295,7 @@
     "Installs with the included tool"
    ],
    "included": [
-    "BeetleShell button housing",
+    "One BeetleShell button housing, sold individually",
     "Installation tool",
     "SRAM Wireless Blips are not included"
    ],

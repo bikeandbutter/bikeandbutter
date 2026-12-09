@@ -26,7 +26,7 @@
   function isPreorder(p) { return p.brand === "CosmicWorks"; }
   function enquireUrl(p, variant) {
     if (isPreorder(p)) {
-      var msg = "Hi Bike & Butter, I'd like to pre-order the " + p.name + (variant ? ".\n" + p.variants.label + ": " + variant : ".") + "\nMy bike and cockpit: ";
+      var msg = "Hi Bike & Butter, I'd like to pre-order the " + p.name + (variant ? ".\n" + p.variants.label + ": " + variant + "\nQuantity and side (left, right or both): " : ".\nQuantity: ") + "\nMy bike and cockpit: ";
       return WA + encodeURIComponent(msg);
     }
     var topic = p.brand === "8LIEN" ? "8LIEN" : p.brand === "RSTRI" ? "RSTRI" : p.brand === "EVR" ? "EVR" : "Parts";
@@ -166,7 +166,7 @@
     return p.price == null ? "Enquire" : money(p.price);
   }
   function cardHtml(p) {
-    return '<a class="card" href="/shop/product/?id=' + esc(p.id) + '"><div class="card-img">' + (p.badge ? '<span class="tag">' + esc(p.badge) + '</span>' : "") + imgTag(p.images[0], p.name, "", 'width="800" height="1000" loading="lazy"') + '</div>' +
+    return '<a class="card' + (isPreorder(p) ? " card-cw" : "") + '" href="/shop/product/?id=' + esc(p.id) + '"><div class="card-img">' + (p.badge ? '<span class="tag">' + esc(p.badge) + '</span>' : "") + imgTag(p.images[0], p.name, "", 'width="800" height="1000" loading="lazy"') + '</div>' +
       '<div class="card-info"><div class="row"><span class="label">' + esc(p.name) + '</span><span class="label">' + fromPrice(p) + '</span></div><div class="cat">' + esc(p.category) + '</div></div></a>';
   }
   function initShop() {
@@ -236,7 +236,7 @@
     var gallery = imgs.map(function (s, i) { return '<figure class="pfig' + (i === 0 ? " pfig-main" : "") + '" id="pimg-' + i + '">' + imgTag(s, p.name + " — image " + (i + 1), "", (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"')) + '</figure>'; }).join("");
     var variants = p.variants ? '<div class="pvariants"><h2 class="label label-muted">' + esc(p.variants.label) + '</h2>' + p.variants.options.map(function (o, i) { return '<label class="vrow"><input type="radio" name="variant" value="' + esc(o) + '"' + (i === 0 ? " checked" : "") + '><span class="dot"></span><span>' + esc(o) + '</span><span class="label">' + (p.price != null ? money(p.price) : "") + '</span></label>'; }).join("") + '</div>' : "";
     root.innerHTML =
-      '<div class="pgrid' + (isPreorder(p) ? " pgrid-dark" : "") + '"><div class="pgallery">' + (imgs.length > 1 ? '<div class="pthumbs">' + thumbs + '</div>' : "") + gallery + (p.badge ? '<span class="tag tag-dark">' + esc(p.badge) + '</span>' : "") + '</div>' +
+      '<div class="pgrid' + (isPreorder(p) ? " pgrid-cw" : "") + '"><div class="pgallery' + (imgs.length > 1 ? "" : " pgallery-one") + '">' + (imgs.length > 1 ? '<div class="pthumbs">' + thumbs + '</div>' : "") + gallery + (p.badge ? '<span class="tag tag-dark">' + esc(p.badge) + '</span>' : "") + '</div>' +
       '<div class="pinfo"><div class="pinfo-in"><p class="label label-muted">' + esc(p.category) + '</p>' +
       '<div class="prow"><h1 class="pname">' + esc(p.name) + '</h1><p class="pprice" data-pprice>' + (p.price != null ? money(vprice(p, variant)) + (p.unit ? '<small> / ' + esc(p.unit) + '</small>' : "") : "Enquire") + '</p></div>' +
       '<p class="psum">' + esc(p.summary) + '</p>' + variants +
@@ -286,7 +286,7 @@
     var grid = $("[data-rf-grid]"), count = $("[data-rf-count]"), empty = $("[data-rf-empty]");
     function card(p) {
       var img = p.images && p.images[0];
-      return '<a class="card" href="/shop/product/?id=' + esc(p.id) + '"><div class="card-img">' + imgTag(img, p.name, "", 'width="800" height="800" loading="lazy"') + '</div><div class="card-info"><div class="row"><span class="label">' + esc(p.ptype + " — " + p.bike) + '</span><span class="label">Enquire</span></div><div class="cat">' + esc(p.fit ? p.fit : (p.kind === "saddle" ? "Saddle mount" : "")) + '</div></div></a>';
+      return '<a class="card' + (isPreorder(p) ? " card-cw" : "") + '" href="/shop/product/?id=' + esc(p.id) + '"><div class="card-img">' + imgTag(img, p.name, "", 'width="800" height="800" loading="lazy"') + '</div><div class="card-info"><div class="row"><span class="label">' + esc(p.ptype + " — " + p.bike) + '</span><span class="label">Enquire</span></div><div class="cat">' + esc(p.fit ? p.fit : (p.kind === "saddle" ? "Saddle mount" : "")) + '</div></div></a>';
     }
     function apply() {
       var q = state.q.trim().toLowerCase();
