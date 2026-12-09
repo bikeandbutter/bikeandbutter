@@ -15,6 +15,7 @@ const PAGES = [
   ["/shop/", ["shop/index.html", "assets/data/products.json"]],
   ["/8lien/", ["8lien/index.html"]],
   ["/rstri/", ["rstri/index.html"]],
+  ["/cosmicworks/", ["cosmicworks/index.html", "assets/data/products.json"]],
   ["/evr/", ["evr/index.html"]],
   ["/parts/", ["parts/index.html", "assets/data/products.json"]],
   ["/marketplace/", ["marketplace/index.html"]],

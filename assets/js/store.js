@@ -23,7 +23,12 @@
   }
   function vprice(p, v) { return p.variants && p.variants.prices && p.variants.prices[v] != null ? p.variants.prices[v] : p.price; }
   function priceLabel(p) { return p.price == null ? "Enquire" : money(p.price); }
+  function isPreorder(p) { return p.brand === "CosmicWorks"; }
   function enquireUrl(p, variant) {
+    if (isPreorder(p)) {
+      var msg = "Hi Bike & Butter, I'd like to pre-order the " + p.name + (variant ? ".\n" + p.variants.label + ": " + variant : ".") + "\nMy bike and cockpit: ";
+      return WA + encodeURIComponent(msg);
+    }
     var topic = p.brand === "8LIEN" ? "8LIEN" : p.brand === "RSTRI" ? "RSTRI" : p.brand === "EVR" ? "EVR" : "Parts";
     var prod = p.name + (variant ? " (" + variant + ")" : "");
     return "/contact/?type=" + encodeURIComponent(topic) + "&product=" + encodeURIComponent(prod);
@@ -96,8 +101,11 @@
       '<button type="button" class="acc" data-acc><span class="label">Compatible with your order</span><span class="plus">+</span></button><div class="acc-panel" hidden>' + related + '</div>' +
       '<button type="button" class="acc" data-acc><span class="label">Payment, delivery &amp; returns</span><span class="plus">+</span></button><div class="acc-panel" hidden>' + policyHtml() + '</div>';
   }
-  function policyHtml() {
+  function policyHtml(p) {
     var s = DATA.shipping;
+    if (p && isPreorder(p)) return '<p><strong class="label">Pre-order</strong><br>These are ordered on request. Message us on WhatsApp and our mechanic checks the fit and confirms availability, timing, delivery and terms with you before you pay anything.</p>' +
+      '<p><strong class="label">Payment</strong><br>We accept PayNow and bank transfer, only after your pre-order is confirmed.</p>' +
+      '<p><strong class="label">Installation</strong><br>We can fit these at our Jurong West workshop, by appointment. Quoted on WhatsApp. See our <a href="/terms/">terms</a>.</p>';
     return '<p><strong class="label">Payment</strong><br>We accept PayNow and bank transfer. Payment details are on your quotation once your order is confirmed.</p>' +
       '<p><strong class="label">Delivery</strong><br>Singapore only. Orders of ' + money(s.freeOver) + ' or more ship free, and orders under ' + money(s.freeOver) + ' pay a flat ' + money(s.flat) + '. Collection from our workshop is free, by appointment. Items we order in typically take 2 to 4 weeks from payment. Questions? WhatsApp +65 8722 2610, Mon&ndash;Fri 9am&ndash;6pm.</p>' +
       '<p><strong class="label">Returns</strong><br>We don&rsquo;t accept returns for change of mind. If anything is wrong, tell us on WhatsApp within 7 days of delivery and we&rsquo;ll find a solution. Manufacturer warranty applies where available. See our <a href="/terms/">terms</a>.</p>';
@@ -164,7 +172,7 @@
     var params = new URLSearchParams(location.search);
     var state = { cat: params.get("cat") || "all", brand: "all", sort: "featured" };
     var PART_CATS = ["groupsets", "drivetrain", "tyres", "brakes", "saddles", "nutrition", "accessories"];
-    var inScope = function (p) { return p.brand !== "8LIEN" && p.brand !== "RSTRI"; };
+    var inScope = function (p) { return p.brand !== "8LIEN" && p.brand !== "RSTRI" && p.brand !== "CosmicWorks"; };
         function apply() {
       var c = CATS[state.cat] || CATS.all;
       $("[data-hero-label]").textContent = c.label; $("[data-hero-text]").textContent = c.text;
@@ -200,11 +208,12 @@
     var p = find(id);
     if (!p) { root.innerHTML = '<div class="notfound"><p class="label">Product not found</p><a class="btn btn-light" href="/shop/">Back to shop</a></div>'; return; }
     document.title = p.name + " — Bike & Butter";
-    var meta = $('meta[name="description"]'); if (meta) meta.content = p.summary + " Available in Singapore from Bike & Butter.";
+    var tail = isPreorder(p) ? " Pre-order in Singapore from Bike & Butter." : " Available in Singapore from Bike & Butter.";
+    var meta = $('meta[name="description"]'); if (meta) meta.content = p.summary + tail;
     var canon = $('link[rel="canonical"]'); if (canon) canon.href = "https://bikeandbutter.com/shop/product/?id=" + p.id;
     (function seo() {
       var url = "https://bikeandbutter.com/shop/product/?id=" + encodeURIComponent(p.id);
-      var desc = p.summary + " Available in Singapore from Bike & Butter.";
+      var desc = p.summary + tail;
       var im = p.images && p.images[0] ? (/^https?:/.test(p.images[0]) ? p.images[0] : "https://bikeandbutter.com" + p.images[0]) : "";
       [['meta[property="og:title"]', document.title], ['meta[property="og:description"]', desc], ['meta[property="og:url"]', url], ['meta[property="og:image"]', im]].forEach(function (m) {
         var el = $(m[0]); if (el && m[1]) el.setAttribute("content", m[1]);
@@ -215,6 +224,7 @@
       if (p.brand) ld.brand = { "@type": "Brand", name: p.brand };
       if (p.images && p.images.length) ld.image = p.images.map(function (s) { return /^https?:/.test(s) ? s : "https://bikeandbutter.com" + s; });
       if (prices.length) ld.offers = { "@type": "Offer", url: url, priceCurrency: "SGD", price: String(Math.min.apply(null, prices)), seller: { "@type": "Organization", name: "Bike & Butter" } };
+      if (isPreorder(p) && ld.offers) ld.offers.availability = "https://schema.org/PreOrder";
       var tag = document.createElement("script"); tag.type = "application/ld+json"; tag.textContent = JSON.stringify(ld); document.head.appendChild(tag);
     })();
     var variant = p.variants ? p.variants.options[0] : "";
@@ -227,9 +237,9 @@
       '<div class="pinfo"><div class="pinfo-in"><p class="label label-muted">' + esc(p.category) + '</p>' +
       '<div class="prow"><h1 class="pname">' + esc(p.name) + '</h1><p class="pprice" data-pprice>' + (p.price != null ? money(vprice(p, variant)) + (p.unit ? '<small> / ' + esc(p.unit) + '</small>' : "") : "Enquire") + '</p></div>' +
       '<p class="psum">' + esc(p.summary) + '</p>' + variants +
-      (p.purchasable ? '<button type="button" class="btn btn-dark btn-wide" data-add>Add to bag <span data-add-price>' + money(p.price) + '</span></button>' : '<a class="btn btn-dark btn-wide" data-enquire href="' + enquireUrl(p) + '">Enquire about this</a>') +
-      '<div class="pbox"><p class="label"><span class="live"></span>' + (p.brand === "RSTRI" ? "Made to order after your enquiry. Free delivery over S$" + DATA.shipping.freeOver : p.brand === "8LIEN" ? "Available through Bike & Butter. Free delivery over S$" + DATA.shipping.freeOver : "Message us to confirm availability. Free delivery over S$" + DATA.shipping.freeOver) + ' <button type="button" class="ul" data-open="pay">Read more</button></p>' +
-      '<p class="label">Test rides and fitting at our Jurong West workshop <a class="ul" href="/#visit">Read more</a></p></div>' +
+      (p.purchasable ? '<button type="button" class="btn btn-dark btn-wide" data-add>Add to bag <span data-add-price>' + money(p.price) + '</span></button>' : isPreorder(p) ? '<a class="btn btn-dark btn-wide" data-enquire target="_blank" rel="noopener" href="' + esc(enquireUrl(p, variant)) + '">Pre-order on WhatsApp</a>' : '<a class="btn btn-dark btn-wide" data-enquire href="' + enquireUrl(p) + '">Enquire about this</a>') +
+      '<div class="pbox"><p class="label"><span class="live"></span>' + (isPreorder(p) ? "Pre-order only. Fit, availability and timing are confirmed on WhatsApp before payment" : p.brand === "RSTRI" ? "Made to order after your enquiry. Free delivery over S$" + DATA.shipping.freeOver : p.brand === "8LIEN" ? "Available through Bike & Butter. Free delivery over S$" + DATA.shipping.freeOver : "Message us to confirm availability. Free delivery over S$" + DATA.shipping.freeOver) + ' <button type="button" class="ul" data-open="pay">Read more</button></p>' +
+      '<p class="label">' + (isPreorder(p) ? "Installation" : "Test rides and fitting") + ' at our Jurong West workshop <a class="ul" href="/#visit">Read more</a></p></div>' +
       (p.benefits.length ? '<h2 class="label label-muted lbl">Benefits</h2><ul class="bullets">' + p.benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + '</ul>' : "") +
       (p.included.length ? '<h2 class="label label-muted lbl">What\'s included</h2><ul class="bullets">' + p.included.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + '</ul>' : "") +
       '<div class="paccs">' + [["desc", "Description"], ["tech", "Technical info"], ["inc", "What's included"], ["pay", "Payment, delivery & returns"]].filter(function (a) { return a[0] === "pay" || (a[0] === "desc" && p.description.length) || (a[0] === "tech" && p.tech.length) || (a[0] === "inc" && p.included.length); }).map(function (a) { return '<button type="button" class="pacc" data-open="' + a[0] + '"><span class="plus">+</span><span class="label">' + a[1].replace("&", "&amp;") + '</span></button>'; }).join("") + '</div>' +
@@ -249,7 +259,7 @@
       desc: ["Description", p.description.map(function (d) { return '<h3 class="label">' + esc(d.h) + '</h3><p>' + esc(d.p) + '</p>'; }).join("")],
       tech: ["Technical info", '<dl class="spec">' + p.tech.map(function (t) { return '<div><dt class="label">' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd></div>'; }).join("") + '</dl>'],
       inc: ["What's included", '<ul class="bullets">' + p.included.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>"],
-      pay: ["Payment, delivery & returns", policyHtml()]
+      pay: ["Payment, delivery & returns", policyHtml(p)]
     };
     root.addEventListener("click", function (e) { var o = e.target.closest("[data-open]"); if (o) { var s = sections[o.dataset.open]; openSide(s[0], s[1]); } });
     /* more products */
