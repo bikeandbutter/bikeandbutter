@@ -103,8 +103,10 @@
   }
   function policyHtml(p) {
     var s = DATA.shipping;
-    if (p && isPreorder(p)) return '<p><strong class="label">Pre-order</strong><br>These are ordered on request. Message us on WhatsApp and our mechanic checks the fit and confirms availability, timing, delivery and terms with you before you pay anything.</p>' +
-      '<p><strong class="label">Payment</strong><br>We accept PayNow and bank transfer, only after your pre-order is confirmed.</p>' +
+    if (p && isPreorder(p)) return '<p><strong class="label">Pre-order</strong><br>These are ordered on request. Message us on WhatsApp and our mechanic checks the fit and confirms price, availability, estimated arrival and delivery before you pay anything.</p>' +
+      '<p><strong class="label">Payment</strong><br>Full payment by PayNow, only after your pre-order is confirmed.</p>' +
+      '<p><strong class="label">Cancellation</strong><br>Free until we place your order with CosmicWorks. After that it cannot be cancelled. If we cannot supply it, or the delay is longer than you can accept, you get a full refund.</p>' +
+      '<p><strong class="label">Returns and faults</strong><br>No returns for change of mind. Tell us about a fault or wrong item within 7 days of collection or delivery. For manufacturing defects, we make the claim with CosmicWorks for you.</p>' +
       '<p><strong class="label">Installation</strong><br>We can fit these at our Jurong West workshop, by appointment. Quoted on WhatsApp. See our <a href="/terms/">terms</a>.</p>';
     return '<p><strong class="label">Payment</strong><br>We accept PayNow and bank transfer. Payment details are on your quotation once your order is confirmed.</p>' +
       '<p><strong class="label">Delivery</strong><br>Singapore only. Orders of ' + money(s.freeOver) + ' or more ship free, and orders under ' + money(s.freeOver) + ' pay a flat ' + money(s.flat) + '. Collection from our workshop is free, by appointment. Items we order in typically take 2 to 4 weeks from payment. Questions? WhatsApp +65 8722 2610, Mon&ndash;Fri 9am&ndash;6pm.</p>' +
@@ -197,7 +199,8 @@
   function initBrandGrids() {
     $$("[data-brand-grid]").forEach(function (g) {
       var items = g.dataset.brandGrid.split(",").map(function (id) { return find(id.trim()); }).filter(Boolean);
-      g.classList.add("n" + items.length); g.innerHTML = items.map(cardHtml).join("");
+      var extra = $("template", g);
+      g.classList.add("n" + items.length); g.innerHTML = items.map(cardHtml).join("") + (extra ? extra.innerHTML : "");
     });
   }
 
@@ -233,7 +236,7 @@
     var gallery = imgs.map(function (s, i) { return '<figure class="pfig' + (i === 0 ? " pfig-main" : "") + '" id="pimg-' + i + '">' + imgTag(s, p.name + " — image " + (i + 1), "", (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"')) + '</figure>'; }).join("");
     var variants = p.variants ? '<div class="pvariants"><h2 class="label label-muted">' + esc(p.variants.label) + '</h2>' + p.variants.options.map(function (o, i) { return '<label class="vrow"><input type="radio" name="variant" value="' + esc(o) + '"' + (i === 0 ? " checked" : "") + '><span class="dot"></span><span>' + esc(o) + '</span><span class="label">' + (p.price != null ? money(p.price) : "") + '</span></label>'; }).join("") + '</div>' : "";
     root.innerHTML =
-      '<div class="pgrid"><div class="pgallery">' + (imgs.length > 1 ? '<div class="pthumbs">' + thumbs + '</div>' : "") + gallery + (p.badge ? '<span class="tag tag-dark">' + esc(p.badge) + '</span>' : "") + '</div>' +
+      '<div class="pgrid' + (isPreorder(p) ? " pgrid-dark" : "") + '"><div class="pgallery">' + (imgs.length > 1 ? '<div class="pthumbs">' + thumbs + '</div>' : "") + gallery + (p.badge ? '<span class="tag tag-dark">' + esc(p.badge) + '</span>' : "") + '</div>' +
       '<div class="pinfo"><div class="pinfo-in"><p class="label label-muted">' + esc(p.category) + '</p>' +
       '<div class="prow"><h1 class="pname">' + esc(p.name) + '</h1><p class="pprice" data-pprice>' + (p.price != null ? money(vprice(p, variant)) + (p.unit ? '<small> / ' + esc(p.unit) + '</small>' : "") : "Enquire") + '</p></div>' +
       '<p class="psum">' + esc(p.summary) + '</p>' + variants +
