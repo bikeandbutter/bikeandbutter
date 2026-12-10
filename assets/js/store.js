@@ -26,7 +26,7 @@
   function isPreorder(p) { return p.brand === "CosmicWorks"; }
   function enquireUrl(p, variant) {
     if (isPreorder(p)) {
-      var msg = "Hi Bike & Butter, I'd like to pre-order the " + p.name + (variant ? ".\n" + p.variants.label + ": " + variant + "\nQuantity and side (left, right or both): " : ".\nQuantity: ") + "\nMy bike and cockpit: ";
+      var msg = "Hi Bike & Butter, I'd like to pre-order the " + p.name + (variant ? ".\n" + p.variants.label + ": " + variant + "\nQuantity (pairs): " : ".\nQuantity (pairs): ") + "\nMy bike and cockpit: ";
       return WA + encodeURIComponent(msg);
     }
     var topic = p.brand === "8LIEN" ? "8LIEN" : p.brand === "RSTRI" ? "RSTRI" : p.brand === "EVR" ? "EVR" : "Parts";
@@ -103,10 +103,11 @@
   }
   function policyHtml(p) {
     var s = DATA.shipping;
-    if (p && isPreorder(p)) return '<p><strong class="label">Pre-order</strong><br>These are ordered on request. Message us on WhatsApp and our mechanic checks the fit and confirms price, availability, estimated arrival and delivery before you pay anything.</p>' +
+    if (p && isPreorder(p)) return '<p><strong class="label">Pre-order</strong><br>These are ordered on request. Message us on WhatsApp and our mechanic checks the fit and confirms price, availability, estimated arrival and delivery before you pay anything. Items usually arrive 2 to 4 weeks after your order is confirmed.</p>' +
       '<p><strong class="label">Payment</strong><br>Full payment by PayNow, only after your pre-order is confirmed.</p>' +
       '<p><strong class="label">Cancellation</strong><br>Free until we place your order with CosmicWorks. After that it cannot be cancelled. If we cannot supply it, or the delay is longer than you can accept, you get a full refund.</p>' +
       '<p><strong class="label">Returns and faults</strong><br>No returns for change of mind. Tell us about a fault or wrong item within 7 days of collection or delivery. For manufacturing defects, we make the claim with CosmicWorks for you.</p>' +
+      '<p><strong class="label">Shipping</strong><br>Prices are for a pair. In Singapore we can arrange delivery or collection. Outside Singapore, we quote shipping at cost on WhatsApp, and you pay any import taxes on arrival.</p>' +
       '<p><strong class="label">Installation</strong><br>We can fit these at our Jurong West workshop, by appointment. Quoted on WhatsApp. See our <a href="/terms/">terms</a>.</p>';
     return '<p><strong class="label">Payment</strong><br>We accept PayNow and bank transfer. Payment details are on your quotation once your order is confirmed.</p>' +
       '<p><strong class="label">Delivery</strong><br>Singapore only. Orders of ' + money(s.freeOver) + ' or more ship free, and orders under ' + money(s.freeOver) + ' pay a flat ' + money(s.flat) + '. Collection from our workshop is free, by appointment. Items we order in typically take 2 to 4 weeks from payment. Questions? WhatsApp +65 8722 2610, Mon&ndash;Fri 9am&ndash;6pm.</p>' +
@@ -241,7 +242,7 @@
       '<div class="prow"><h1 class="pname">' + esc(p.name) + '</h1><p class="pprice" data-pprice>' + (p.price != null ? money(vprice(p, variant)) + (p.unit ? '<small> / ' + esc(p.unit) + '</small>' : "") : "Enquire") + '</p></div>' +
       '<p class="psum">' + esc(p.summary) + '</p>' + variants +
       (p.purchasable ? '<button type="button" class="btn btn-dark btn-wide" data-add>Add to bag <span data-add-price>' + money(p.price) + '</span></button>' : isPreorder(p) ? '<a class="btn btn-dark btn-wide" data-enquire target="_blank" rel="noopener" href="' + esc(enquireUrl(p, variant)) + '">Pre-order on WhatsApp</a>' : '<a class="btn btn-dark btn-wide" data-enquire href="' + enquireUrl(p) + '">Enquire about this</a>') +
-      '<div class="pbox"><p class="label"><span class="live"></span>' + (isPreorder(p) ? "Pre-order only. Fit, availability and timing are confirmed on WhatsApp before payment" : p.brand === "RSTRI" ? "Made to order after your enquiry. Free delivery over S$" + DATA.shipping.freeOver : p.brand === "8LIEN" ? "Available through Bike & Butter. Free delivery over S$" + DATA.shipping.freeOver : "Message us to confirm availability. Free delivery over S$" + DATA.shipping.freeOver) + ' <button type="button" class="ul" data-open="pay">Read more</button></p>' +
+      '<div class="pbox"><p class="label"><span class="live"></span>' + (isPreorder(p) ? "Pre-order only, usually 2 to 4 weeks. Fit and timing are confirmed on WhatsApp before payment" : p.brand === "RSTRI" ? "Made to order after your enquiry. Free delivery over S$" + DATA.shipping.freeOver : p.brand === "8LIEN" ? "Available through Bike & Butter. Free delivery over S$" + DATA.shipping.freeOver : "Message us to confirm availability. Free delivery over S$" + DATA.shipping.freeOver) + ' <button type="button" class="ul" data-open="pay">Read more</button></p>' +
       '<p class="label">' + (isPreorder(p) ? "Installation" : "Test rides and fitting") + ' at our Jurong West workshop <a class="ul" href="/#visit">Read more</a></p></div>' +
       (p.benefits.length ? '<h2 class="label label-muted lbl">Benefits</h2><ul class="bullets">' + p.benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + '</ul>' : "") +
       (p.included.length ? '<h2 class="label label-muted lbl">What\'s included</h2><ul class="bullets">' + p.included.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + '</ul>' : "") +
