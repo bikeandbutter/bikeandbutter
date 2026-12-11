@@ -249,3 +249,27 @@
 @media (max-width: 699px) { .page-hero.cw-hero { min-height: 0; align-content: start; background: #000; } .cw-hero::after { display: none; } .page-hero.cw-hero picture img { position: static; width: 100%; height: auto; } }
 @media (min-width: 900px) { .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; } }
 .pgrid-cw { background: #fff; }
+
+/* product gallery slideshow */
+.pslider { padding-left: 0 !important; }
+.pstage { position: relative; }
+.pslider .pfig { display: none; }
+.pslider .pfig.is-on { display: block; }
+.pslider .pthumbs { display: flex; gap: 8px; overflow-x: auto; position: static; transform: none; float: none; margin: 0; width: auto; height: auto; padding: 10px var(--pad) 14px; z-index: 1; scrollbar-width: thin; }
+.pslider .pthumb { flex: 0 0 auto; width: 56px; height: 56px; border: 2px solid transparent; }
+.pslider .pthumb.is-on { border-color: #111; opacity: 1; }
+.parrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); background: rgba(255,255,255,.9); color: #111; font-size: 28px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 4px; }
+.parrow:hover { background: #111; color: #fff; }
+.parrow-prev { left: 12px; } .parrow-next { right: 12px; }
+.pcount { position: absolute; right: 14px; top: 14px; background: rgba(255,255,255,.9); color: #111; padding: 4px 8px; border-radius: 3px; z-index: 4; font-size: 11px; }
+.pslider .tag { z-index: 4; }
+@media (min-width: 900px) {
+  .pslider { position: sticky; top: 84px; align-self: start; }
+  .pslider .pthumbs { padding: 10px 0 0; }
+  .pgrid:has(.pslider) .pinfo-in { padding-top: 40px; }
+}
+.pgrid-cw .pslider .tag { bottom: 92px; }
+@media (min-width: 900px) { .pgrid:has(.pslider) .pinfo-in { padding-top: 8px; } .pgrid-cw .pslider .tag { bottom: 86px; } }
+.pgrid { grid-template-columns: minmax(0, 1fr); }
+.pslider { min-width: 0; max-width: 100%; }
+@media (min-width: 900px) { .pgrid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }

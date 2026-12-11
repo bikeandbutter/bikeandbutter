@@ -237,7 +237,7 @@
     var gallery = imgs.map(function (s, i) { return '<figure class="pfig' + (i === 0 ? " pfig-main" : "") + '" id="pimg-' + i + '">' + imgTag(s, p.name + " — image " + (i + 1), "", (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"')) + '</figure>'; }).join("");
     var variants = p.variants ? '<div class="pvariants"><h2 class="label label-muted">' + esc(p.variants.label) + '</h2>' + p.variants.options.map(function (o, i) { return '<label class="vrow"><input type="radio" name="variant" value="' + esc(o) + '"' + (i === 0 ? " checked" : "") + '><span class="dot"></span><span>' + esc(o) + '</span><span class="label">' + (p.price != null ? money(p.price) : "") + '</span></label>'; }).join("") + '</div>' : "";
     root.innerHTML =
-      '<div class="pgrid' + (isPreorder(p) ? " pgrid-cw" : "") + '"><div class="pgallery' + (imgs.length > 1 ? "" : " pgallery-one") + '">' + (imgs.length > 1 ? '<div class="pthumbs">' + thumbs + '</div>' : "") + gallery + (p.badge ? '<span class="tag tag-dark">' + esc(p.badge) + '</span>' : "") + '</div>' +
+      '<div class="pgrid' + (isPreorder(p) ? " pgrid-cw" : "") + '"><div class="pgallery' + (imgs.length > 1 ? " pslider" : " pgallery-one") + '" data-slider>' + (imgs.length > 1 ? '<div class="pstage">' + gallery + '<button type="button" class="parrow parrow-prev" data-slide="-1" aria-label="Previous image">&#8249;</button><button type="button" class="parrow parrow-next" data-slide="1" aria-label="Next image">&#8250;</button><span class="pcount label" data-pcount>1 / ' + imgs.length + '</span></div><div class="pthumbs">' + thumbs + '</div>' : gallery) + (p.badge ? '<span class="tag tag-dark">' + esc(p.badge) + '</span>' : "") + '</div>' +
       '<div class="pinfo"><div class="pinfo-in"><p class="label label-muted">' + esc(p.category) + '</p>' +
       '<div class="prow"><h1 class="pname">' + esc(p.name) + '</h1><p class="pprice" data-pprice>' + (p.price != null ? money(vprice(p, variant)) + (p.unit ? '<small> / ' + esc(p.unit) + '</small>' : "") : "Enquire") + '</p></div>' +
       '<p class="psum">' + esc(p.summary) + '</p>' + variants +
@@ -258,7 +258,17 @@
     $(".mb-add", mini).addEventListener("click", doAdd);
     var addBtn = $("[data-add]"); if (addBtn) addBtn.addEventListener("click", doAdd);
     $$("input[name=variant]", root).forEach(function (r) { r.addEventListener("change", function () { variant = r.value; var pp = $("[data-pprice]"); if (pp && p.price != null) pp.firstChild.textContent = money(vprice(p, variant)); var ap = $("[data-add-price]"); if (ap) ap.textContent = money(vprice(p, variant)); var en = $("[data-enquire]"); if (en) en.href = enquireUrl(p, variant); }); });
-    $$("[data-thumb]", root).forEach(function (b) { b.addEventListener("click", function () { $$("[data-thumb]", root).forEach(function (x) { x.classList.toggle("is-on", x === b); }); var t = $("#pimg-" + b.dataset.thumb); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }); });
+    (function () {
+      var g = $("[data-slider]", root); if (!g || !g.classList.contains("pslider")) return;
+      var figs = $$(".pfig", g), th = $$("[data-thumb]", g), cnt = $("[data-pcount]", g), cur = 0, n = figs.length;
+      function show(i) { cur = (i + n) % n; figs.forEach(function (f, k) { f.classList.toggle("is-on", k === cur); }); th.forEach(function (t, k) { t.classList.toggle("is-on", k === cur); }); if (cnt) cnt.textContent = (cur + 1) + " / " + n; var t = th[cur]; if (t && t.parentNode.scrollTo) { try { t.parentNode.scrollTo({ left: t.offsetLeft - 40, behavior: "smooth" }); } catch (e) {} } }
+      $$("[data-slide]", g).forEach(function (b) { b.addEventListener("click", function () { show(cur + parseInt(b.dataset.slide, 10)); }); });
+      th.forEach(function (t, k) { t.addEventListener("click", function () { show(k); }); });
+      g.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") show(cur - 1); else if (e.key === "ArrowRight") show(cur + 1); });
+      var x0 = null; g.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      g.addEventListener("touchend", function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+      g.setAttribute("tabindex", "0"); show(0);
+    })();
     var sections = {
       desc: ["Description", p.description.map(function (d) { return '<h3 class="label">' + esc(d.h) + '</h3><p>' + esc(d.p) + '</p>'; }).join("")],
       tech: ["Technical info", '<dl class="spec">' + p.tech.map(function (t) { return '<div><dt class="label">' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd></div>'; }).join("") + '</dl>'],
