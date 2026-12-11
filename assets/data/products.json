@@ -3070,7 +3070,7 @@
     ],
     [
      "Usable length",
-     "22 mm: over 51 mm. 24 mm: over 56 mm"
+     "22 mm: over 51 mm. 24 mm: over 53 mm"
     ],
     [
      "Known to fit, 22 mm",
@@ -3094,7 +3094,15 @@
     ]
    },
    "images": [
-    "/assets/img/products/cw-aerogrip-standard-1.webp"
+    "/assets/img/products/cw-aerogrip-standard-1.webp",
+    "/assets/img/products/cw-aerogrip-standard-2.webp",
+    "/assets/img/products/cw-aerogrip-standard-3.webp",
+    "/assets/img/products/cw-aerogrip-standard-4.webp",
+    "/assets/img/products/cw-aerogrip-standard-5.webp",
+    "/assets/img/products/cw-aerogrip-standard-6.webp",
+    "/assets/img/products/cw-aerogrip-standard-7.webp",
+    "/assets/img/products/cw-aerogrip-standard-8.webp",
+    "/assets/img/products/cw-aerogrip-standard-9.webp"
    ]
   },
   {
@@ -3163,7 +3171,13 @@
     ]
    },
    "images": [
-    "/assets/img/products/cw-aerogrip-pro-1.webp"
+    "/assets/img/products/cw-aerogrip-pro-1.webp",
+    "/assets/img/products/cw-aerogrip-pro-2.webp",
+    "/assets/img/products/cw-aerogrip-pro-3.webp",
+    "/assets/img/products/cw-aerogrip-pro-4.webp",
+    "/assets/img/products/cw-aerogrip-pro-5.webp",
+    "/assets/img/products/cw-aerogrip-pro-6.webp",
+    "/assets/img/products/cw-aerogrip-pro-7.webp"
    ]
   },
   {
@@ -3229,7 +3243,13 @@
     ]
    },
    "images": [
-    "/assets/img/products/cw-aerobase-a-1.webp"
+    "/assets/img/products/cw-aerobase-a-1.webp",
+    "/assets/img/products/cw-aerobase-a-2.webp",
+    "/assets/img/products/cw-aerobase-a-3.webp",
+    "/assets/img/products/cw-aerobase-a-4.webp",
+    "/assets/img/products/cw-aerobase-a-5.webp",
+    "/assets/img/products/cw-aerobase-a-6.webp",
+    "/assets/img/products/cw-aerobase-a-7.webp"
    ]
   },
   {
@@ -3291,7 +3311,13 @@
     ]
    },
    "images": [
-    "/assets/img/products/cw-aerobase-b-1.webp"
+    "/assets/img/products/cw-aerobase-b-1.webp",
+    "/assets/img/products/cw-aerobase-b-2.webp",
+    "/assets/img/products/cw-aerobase-b-3.webp",
+    "/assets/img/products/cw-aerobase-b-4.webp",
+    "/assets/img/products/cw-aerobase-b-5.webp",
+    "/assets/img/products/cw-aerobase-b-6.webp",
+    "/assets/img/products/cw-aerobase-b-7.webp"
    ]
   },
   {
@@ -3333,7 +3359,12 @@
    ],
    "variants": null,
    "images": [
-    "/assets/img/products/cw-beetleshell-1.webp"
+    "/assets/img/products/cw-beetleshell-1.webp",
+    "/assets/img/products/cw-beetleshell-2.webp",
+    "/assets/img/products/cw-beetleshell-3.webp",
+    "/assets/img/products/cw-beetleshell-4.webp",
+    "/assets/img/products/cw-beetleshell-5.webp",
+    "/assets/img/products/cw-beetleshell-6.webp"
    ]
   }
  ]
