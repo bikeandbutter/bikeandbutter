@@ -273,3 +273,8 @@
 .pgrid { grid-template-columns: minmax(0, 1fr); }
 .pslider { min-width: 0; max-width: 100%; }
 @media (min-width: 900px) { .pgrid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+/* v67: restore the original title spacing and drop the image to line up with it */
+@media (min-width: 900px) {
+  .pgrid:has(.pslider) .pinfo-in { padding-top: 112px; }
+  .pslider { margin-top: 112px; }
+}
