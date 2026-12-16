@@ -451,7 +451,7 @@ tbody tr.clickable:hover { background: var(--bg3); }
 .pdf-ms .ms-table .ms-lab { min-width: 0; width: 150px; position: static; }
 .pdf-ms .ms-table .ms-rem { min-width: 0; width: 130px; font-size: 9px; }
 
-.bn-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bn-grid5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } @media (max-width: 900px) { .bn-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .bn-tag { display: inline-block; margin-left: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; padding: 2px 8px; border-radius: 20px; background: var(--bg3); color: var(--text2); vertical-align: middle; }
 .bn-tag.ok { background: #fbf0b8; color: #6b5300; }
 .ms-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #f6ca14; color: #111; border-radius: var(--radius-lg); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
@@ -4022,7 +4022,7 @@ function stmtRows(kind, ms) {
       head('What the business has');
       add('Cash in DBS', m => m.B.cash, '');
       add('Shopee wallet', m => m.B.wallet, 'Not withdrawn yet');
-      add('Lazada money', m => m.B.laz, 'Held by Jon');
+      add('Lazada balance', m => m.B.laz, '');
       add('Stock', m => m.B.inv, 'Bought less sold, per bnbhq');
       add('Total assets', m => m.B.assets, '', { kind: 'b' });
       head('Who it belongs to');
@@ -4048,19 +4048,19 @@ function stmtRows(kind, ms) {
 }
 
 function stmtTableHtml(rows, ms) {
-  const cols = ms.length + 2;
-  const hdr = `<tr><th class="ms-lab"></th>${ms.map(m => `<th>${monLabel(m.ym)}</th>`).join('')}<th class="ms-rem">Remarks</th></tr>`;
+  const cols = ms.length + 1;
+  const hdr = `<tr><th class="ms-lab"></th>${ms.map(m => `<th>${monLabel(m.ym)}</th>`).join('')}</tr>`;
   const body = rows.map(r => {
     if (r.head) return `<tr class="ms-head"><td colspan="${cols}">${escapeHtml(r.label)}</td></tr>`;
     const cls = r.kind ? 'ms-' + r.kind : '';
-    return `<tr class="${cls}"><td class="ms-lab">${escapeHtml(r.label)}</td>${r.vals.map(v => `<td class="${v < 0 ? 'neg' : ''}">${fmtN(v)}</td>`).join('')}<td class="ms-rem">${escapeHtml(r.rem)}</td></tr>`;
+    return `<tr class="${cls}"><td class="ms-lab">${escapeHtml(r.label)}</td>${r.vals.map(v => `<td class="${v < 0 ? 'neg' : ''}">${fmtN(v)}</td>`).join('')}</tr>`;
   }).join('');
   return `<table class="ms-table"><thead>${hdr}</thead><tbody>${body}</tbody></table>`;
 }
 
 /* ---------- rendering ---------- */
 function bigCard(label, value, sub, cls = '') {
-  return `<div class="bn-card ${cls}"><div class="bn-lbl">${label}</div><div class="bn-val">${value}</div><div class="bn-sub">${sub || '&nbsp;'}</div></div>`;
+  return `<div class="bn-card ${cls}"><div class="bn-lbl">${label}</div><div class="bn-val">${value}</div>${sub ? `<div class="bn-sub">${sub}</div>` : ''}</div>`;
 }
 
 function renderMonthPicker(all) {
@@ -4079,23 +4079,20 @@ function renderBigNumbers(all, cur) {
   if (!el) return;
   if (!cur) { el.innerHTML = '<div class="ms-empty">No accounting entries yet.</div>'; return; }
   const sum = f => all.reduce((s, m) => s + f(m), 0);
-  const last = all[all.length - 1];
-  const rec = cur.basis === 'recon';
-  const draw = all.filter(m => m.basis === 'recon').slice(-1)[0];
   el.innerHTML = `
-    <div class="bn-section">${monLong(cur.ym)}${monClosed(cur.ym) ? '' : ' · so far'} <span class="bn-tag ${rec ? 'ok' : ''}">${rec ? 'Reconciled to bank' : 'Live, not reconciled'}</span></div>
-    <div class="bn-grid">
-      ${bigCard('Earned', fmtBig(cur.n.rev), 'Sales this month')}
-      ${bigCard('Spent', fmtBig(spentOf(cur)), 'Stock, fees, expenses')}
-      ${bigCard('Profit', fmtBig(cur.n.np), 'Earned less spent', 'bn-hero')}
-      ${bigCard('Cash on hand', fmtBig(cur.b.liquid), rec ? 'Bank, Shopee, Lazada' : 'After the bank is reconciled')}
+    <div class="bn-section">${monLong(cur.ym)}</div>
+    <div class="bn-grid bn-grid5">
+      ${bigCard('Earned', fmtBig(cur.n.rev))}
+      ${bigCard('Spent', fmtBig(spentOf(cur)))}
+      ${bigCard('Profit', fmtBig(cur.n.np), '', 'bn-hero')}
+      ${bigCard('Cash on hand', fmtBig(cur.b.liquid))}
+      ${bigCard('Stock on hand', fmtBig(cur.b.stock))}
     </div>
     <div class="bn-section" style="margin-top:18px">Since the start</div>
-    <div class="bn-grid">
-      ${bigCard('Total earned', fmtBig(sum(m => m.n.rev)), '')}
-      ${bigCard('Total spent', fmtBig(sum(spentOf)), '')}
-      ${bigCard('Total profit', fmtBig(sum(m => m.n.np)), draw && draw.b.draw > 0 ? 'Overstated until ' + money(draw.b.draw) + ' paid to Ming is split into costs' : '', 'bn-hero')}
-      ${bigCard('Put in upfront', fmtBig(sum(m => m.n.capin)), 'Ming capital + Jon loan')}
+    <div class="bn-grid bn-grid5">
+      ${bigCard('Total earned', fmtBig(sum(m => m.n.rev)))}
+      ${bigCard('Total spent', fmtBig(sum(spentOf)))}
+      ${bigCard('Total profit', fmtBig(sum(m => m.n.np)), '', 'bn-hero')}
     </div>`;
 }
 
@@ -4104,13 +4101,12 @@ function renderHistory(all) {
   if (!el) return;
   if (!all.length) { el.innerHTML = ''; return; }
   const rows = all.slice().reverse().map(m => `<tr class="${m.ym === ACCT.ym ? 'sel' : ''}" onclick="selectAcctMonth('${m.ym}')">
-      <td class="ms-lab">${monLong(m.ym)}${monClosed(m.ym) ? '' : ' <span class="bn-tag">so far</span>'}</td>
-      <td>${fmtN(m.n.rev)}</td><td>${fmtN(spentOf(m))}</td><td class="${m.n.np < 0 ? 'neg' : ''}"><b>${fmtN(m.n.np)}</b></td>
-      <td class="ms-rem">${m.basis === 'recon' ? 'Reconciled' : 'Live'}</td></tr>`).join('');
+      <td class="ms-lab">${monLong(m.ym)}</td>
+      <td>${fmtN(m.n.rev)}</td><td>${fmtN(spentOf(m))}</td><td class="${m.n.np < 0 ? 'neg' : ''}"><b>${fmtN(m.n.np)}</b></td></tr>`).join('');
   const tot = f => all.reduce((s, m) => s + f(m), 0);
-  el.innerHTML = `<div class="card" style="border-top:3px solid #f6ca14"><div class="card-header"><div class="card-title">Month by month</div><div style="font-size:11px;color:var(--text3)">Tap a month to open it</div></div>
-    <div class="ms-scroll"><table class="ms-table hist"><thead><tr><th class="ms-lab">Month</th><th>Earned</th><th>Spent</th><th>Profit</th><th class="ms-rem">Status</th></tr></thead>
-    <tbody>${rows}<tr class="ms-big"><td class="ms-lab">Total</td><td>${fmtN(tot(m => m.n.rev))}</td><td>${fmtN(tot(spentOf))}</td><td>${fmtN(tot(m => m.n.np))}</td><td></td></tr></tbody></table></div></div>`;
+  el.innerHTML = `<div class="card" style="border-top:3px solid #f6ca14"><div class="card-header"><div class="card-title">Month by month</div></div>
+    <div class="ms-scroll"><table class="ms-table hist"><thead><tr><th class="ms-lab">Month</th><th>Earned</th><th>Spent</th><th>Profit</th></tr></thead>
+    <tbody>${rows}<tr class="ms-big"><td class="ms-lab">Total</td><td>${fmtN(tot(m => m.n.rev))}</td><td>${fmtN(tot(spentOf))}</td><td>${fmtN(tot(m => m.n.np))}</td></tr></tbody></table></div></div>`;
 }
 
 function renderStatements(cur) {
@@ -4118,7 +4114,7 @@ function renderStatements(cur) {
     const el = document.getElementById(id);
     if (!el) return;
     if (!cur) { el.innerHTML = '<div class="ms-empty">No data yet.</div>'; return; }
-    el.innerHTML = `<div class="ms-note">${escapeHtml(cur.basis === 'recon' ? RECON_NOTE : LIVE_NOTE)}</div><div class="ms-scroll">${stmtTableHtml(stmtRows(k, [cur]), [cur])}</div>`;
+    el.innerHTML = `<div class="ms-scroll">${stmtTableHtml(stmtRows(k, [cur]), [cur])}</div>`;
   });
 }
 
@@ -4162,14 +4158,13 @@ function acctPdfPages(ym) {
   const header = `<div class="inv-header"><img class="svc-logo" src="${BNB_LOGO_DATA_URI}" alt="Bike&amp;Butter">
       <div class="inv-company"><div class="inv-company-name">Bike&amp;Butter</div><div class="inv-company-uen">UEN: 53521776E</div></div></div>`;
   const footer = `<div class="svc-footer">Bike&amp;Butter — UEN 53521776E — Internal management accounts, not audited</div>`;
-  const note = cur.basis === 'recon' ? RECON_NOTE : LIVE_NOTE;
   const page = (title, inner) => `<div class="inv-page"><div class="inv-body" style="padding:30px 36px 0">${header}
       <div class="inv-title" style="font-size:24px;margin:16px 0 4px">${title}</div>
       <div style="text-align:center;font-size:11px;color:#777;margin-bottom:16px">${monLong(ym)}</div>
-      ${inner}<div class="ms-note" style="margin-top:14px">${escapeHtml(note)}</div></div>${footer}</div>`;
+      ${inner}</div>${footer}</div>`;
   const upto = all.filter(m => m.ym <= ym);
   const cells = [['Earned', cur.n.rev], ['Spent', spentOf(cur)], ['Profit', cur.n.np], ['Cash on hand', cur.b.liquid],
-    ['Total profit since start', upto.reduce((s, m) => s + m.n.np, 0)], ['Put in upfront', upto.reduce((s, m) => s + m.n.capin, 0)]];
+    ['Stock on hand', cur.b.stock], ['Total profit since start', upto.reduce((s, m) => s + m.n.np, 0)]];
   const hist = upto.slice(-12).reverse().map(m => `<tr><td class="ms-lab">${monLong(m.ym)}</td><td>${fmtN(m.n.rev)}</td><td>${fmtN(spentOf(m))}</td><td><b>${fmtN(m.n.np)}</b></td></tr>`).join('');
   const pages = [
     page('MONTHLY REPORT', `<div class="pdf-big">${cells.map(([l, v]) => `<div class="pdf-bn"><div class="l">${l}</div><div class="v">${fmtBig(v)}</div></div>`).join('')}</div>
