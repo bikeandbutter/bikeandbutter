@@ -451,6 +451,20 @@ tbody tr.clickable:hover { background: var(--bg3); }
 .pdf-ms .ms-table .ms-lab { min-width: 0; width: 150px; position: static; }
 .pdf-ms .ms-table .ms-rem { min-width: 0; width: 130px; font-size: 9px; }
 
+.bn-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bn-tag { display: inline-block; margin-left: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; padding: 2px 8px; border-radius: 20px; background: var(--bg3); color: var(--text2); vertical-align: middle; }
+.bn-tag.ok { background: #fbf0b8; color: #6b5300; }
+.ms-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #f6ca14; color: #111; border-radius: var(--radius-lg); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
+.ms-table.hist tbody tr { cursor: pointer; }
+.ms-table.hist tbody tr:hover td { background: #fbf7e4; }
+.ms-table.hist tbody tr.sel td { background: #fbf0b8; }
+.ms-table.hist tr.ms-big { cursor: default; }
+.ms-table.hist tr.ms-big td { background: var(--bg2); }
+.ms-details > summary { cursor: pointer; font-size: 13px; font-weight: 700; padding: 12px 4px; list-style: none; color: var(--text2); }
+.ms-details > summary::before { content: '+ '; font-weight: 800; }
+.ms-details[open] > summary::before { content: '– '; }
+.pdf-ms .ms-table.hist, .pdf-ms .ms-table { font-size: 11px; }
+
 #printRoot { display: none; }
 @media print {
   html, body { background: white !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
@@ -1244,37 +1258,35 @@ tr.rent-pending td { background: #fffbf0; }
         <div class="page-header">
           <div><div class="page-title">Accounting</div><div class="page-subtitle">Computed live from every invoice, purchase, and sale — plus manual adjustments</div></div>
         </div>
-        <div class="card" style="margin-bottom:16px;border-top:3px solid #f6ca14"><div class="card-body" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
-          <div class="field" style="margin:0"><label>Basis</label>
-            <select id="acctBasis" onchange="onAcctBasisChange()" style="border:1px solid var(--border2);border-radius:6px;padding:8px 11px;font-size:13px;font-family:inherit">
-              <option value="recon">Reconciled to bank (May–Nov 2026)</option>
-              <option value="ledger">Live ledger (all months)</option>
-            </select></div>
-          <div class="field" style="margin:0"><label>From</label><input type="date" id="acctFrom" onchange="onAcctPeriodInput()"></div>
-          <div class="field" style="margin:0"><label>To</label><input type="date" id="acctTo" onchange="onAcctPeriodInput()"></div>
-          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('latest')">Latest month</button>
-          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('lastMonth')">Last month</button>
-          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('thisYear')">This year</button>
-          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('all')">All time</button>
-          <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="downloadAcctPdf()">Download PDF</button>
+        <div id="acctBanner"></div>
+        <div class="card" style="margin-bottom:16px;border-top:3px solid #f6ca14"><div class="card-body" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" id="acctPrev" onclick="stepAcctMonth(-1)" aria-label="Previous month">&#9664;</button>
+          <select id="acctMonth" onchange="selectAcctMonth(this.value)" style="border:1px solid var(--border2);border-radius:6px;padding:8px 11px;font-size:14px;font-weight:600;font-family:inherit;min-width:170px"></select>
+          <button class="btn btn-ghost btn-sm" id="acctNext" onclick="stepAcctMonth(1)" aria-label="Next month">&#9654;</button>
+          <span style="flex:1"></span>
+          <button class="btn btn-primary btn-sm" onclick="downloadAcctPdf()">Download report (PDF)</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadAcctCsv()">Reconciliation file (CSV)</button>
         </div></div>
 
         <div id="acctBigNums" style="margin-bottom:20px"></div>
+        <div id="acctHistory" style="margin-bottom:20px"></div>
 
-        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-          <button class="btn btn-secondary" id="acctTabPlBtn" onclick="switchAcctView('pl')">Profit &amp; Loss</button>
-          <button class="btn btn-ghost" id="acctTabCfBtn" onclick="switchAcctView('cf')">Cash Flow</button>
-          <button class="btn btn-ghost" id="acctTabBsBtn" onclick="switchAcctView('bs')">Balance Sheet</button>
-          <button class="btn btn-ghost" id="acctTabJournalBtn" onclick="switchAcctView('journal')">Journal</button>
-          <button class="btn btn-ghost" id="acctTabIncomeBtn" onclick="switchAcctView('income')">Single-period P&amp;L</button>
-          <button class="btn btn-ghost" id="acctTabBalanceBtn" onclick="switchAcctView('balance')">Balance as of date</button>
-        </div>
+        <details class="ms-details" style="margin-bottom:16px">
+          <summary>Full statements, journal and older views</summary>
+          <div style="display:flex;gap:8px;margin:8px 0 16px;flex-wrap:wrap">
+            <button class="btn btn-secondary" id="acctTabPlBtn" onclick="switchAcctView('pl')">Profit &amp; Loss</button>
+            <button class="btn btn-ghost" id="acctTabCfBtn" onclick="switchAcctView('cf')">Cash Flow</button>
+            <button class="btn btn-ghost" id="acctTabBsBtn" onclick="switchAcctView('bs')">Balance Sheet</button>
+            <button class="btn btn-ghost" id="acctTabJournalBtn" onclick="switchAcctView('journal')">Journal</button>
+            <button class="btn btn-ghost" id="acctTabIncomeBtn" onclick="switchAcctView('income')">Single-period P&amp;L</button>
+            <button class="btn btn-ghost" id="acctTabBalanceBtn" onclick="switchAcctView('balance')">Balance as of date</button>
+          </div>
 
-        <div id="acctView-pl"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctPlBody">Loading…</div></div></div>
-        <div id="acctView-cf" style="display:none"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctCfBody">Loading…</div></div></div>
-        <div id="acctView-bs" style="display:none"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctBsBody">Loading…</div></div></div>
+          <div id="acctView-pl"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctPlBody">Loading…</div></div></div>
+          <div id="acctView-cf" style="display:none"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctCfBody">Loading…</div></div></div>
+          <div id="acctView-bs" style="display:none"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctBsBody">Loading…</div></div></div>
 
-        <div id="acctView-income" style="display:none">
+          <div id="acctView-income" style="display:none">
           <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;gap:12px;align-items:flex-end">
             <div class="field" style="margin:0"><label>From</label><input type="date" id="isFrom" onchange="renderIncomeStatement()"></div>
             <div class="field" style="margin:0"><label>To</label><input type="date" id="isTo" onchange="renderIncomeStatement()"></div>
@@ -1325,6 +1337,7 @@ tr.rent-pending td { background: #fffbf0; }
             </table></div>
           </div>
         </div>
+        </details>
       </div>
       <div class="tab-panel" id="tab-settings">
         <div class="page-header"><div><div class="page-title">Settings</div><div class="page-subtitle">Signed in as <span id="settingsEmail">—</span></div></div></div>
@@ -3866,20 +3879,20 @@ async function deleteJournalEntry(id) {
 }
 
 
-/* ============ ACCOUNTING: big numbers + monthly statements ============ */
-/* Two bases:
-   - 'recon'  : snapshot reconciled line-by-line to the DBS account, May-Nov 2026 (platform fees from Shopee/Lazada reports).
-   - 'ledger' : live from accounting_entries, every month, no bank reconciliation.
-   RECON below is static. Update it (or move it to a table) after each month-end reconciliation. */
+/* ============ ACCOUNTING: month view, key numbers, month-end pack ============ */
+/* Months up to the last RECON month come from a snapshot reconciled line-by-line to the DBS account.
+   Later months come live from accounting_entries (not bank-reconciled until a snapshot is added).
+   RECON is static: after each month-end reconciliation, add that month here. */
 const RECON = {"months":["2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],"N":{"2026-05":{"open":0.0,"close":6709.58,"cust":7558.0,"shopee_pay":0,"cap":5001.0,"loan_in":5000.0,"ming":10839.42,"rep":0,"jcogs":0,"bankfee":10.0,"sh_sales":121.0,"lz_sales":0,"rev":7679.0,"cogs":0,"pur":944.3,"opex":135.5,"platfees":10.98,"gp":7679.0,"exp":156.48,"np":7522.52},"2026-06":{"open":6709.58,"close":7677.08,"cust":4642.5,"shopee_pay":0,"cap":0,"loan_in":0,"ming":3665.0,"rep":0,"jcogs":0,"bankfee":10.0,"sh_sales":366.0,"lz_sales":23.0,"rev":5031.5,"cogs":319.04,"pur":2473.38,"opex":211.31,"platfees":39.06,"gp":4712.46,"exp":260.37,"np":4452.09},"2026-07":{"open":7677.08,"close":6396.84,"cust":9652.85,"shopee_pay":816.17,"cap":0,"loan_in":0,"ming":11339.26,"rep":400.0,"jcogs":0,"bankfee":10.0,"sh_sales":705.0,"lz_sales":168.0,"rev":10525.85,"cogs":2461.4,"pur":2854.44,"opex":0,"platfees":81.26,"gp":8064.45,"exp":91.26,"np":7973.19},"2026-08":{"open":6396.84,"close":6090.99,"cust":12324.9,"shopee_pay":890.85,"cap":0,"loan_in":0,"ming":13283.6,"rep":0,"jcogs":228.0,"bankfee":10.0,"sh_sales":745.42,"lz_sales":384.0,"rev":13454.32,"cogs":1930.8,"pur":1366.91,"opex":0,"platfees":142.8,"gp":11295.52,"exp":152.8,"np":11142.72},"2026-09":{"open":6090.99,"close":8297.46,"cust":4272.0,"shopee_pay":0,"cap":0,"loan_in":0,"ming":1777.53,"rep":200.0,"jcogs":50.0,"bankfee":38.0,"sh_sales":323.0,"lz_sales":753.0,"rev":5348.0,"cogs":1666.22,"pur":3131.84,"opex":0,"platfees":219.44,"gp":3631.78,"exp":257.44,"np":3374.34},"2026-10":{"open":8297.46,"close":7382.73,"cust":2214.9,"shopee_pay":956.49,"cap":0,"loan_in":0,"ming":3848.12,"rep":200.0,"jcogs":0,"bankfee":38.0,"sh_sales":998.96,"lz_sales":763.0,"rev":3976.86,"cogs":1501.97,"pur":758.26,"opex":0,"platfees":373.94,"gp":2474.89,"exp":411.94,"np":2062.95},"2026-11":{"open":7382.73,"close":7311.13,"cust":9429.4,"shopee_pay":0,"cap":0,"loan_in":0,"ming":9263.0,"rep":200.0,"jcogs":0,"bankfee":38.0,"sh_sales":145.0,"lz_sales":375.0,"rev":9949.4,"cogs":1595.05,"pur":1328.75,"opex":0,"platfees":103.5,"gp":8354.35,"exp":141.5,"np":8212.85}},"BS":{"2026-05":{"cash":6709.58,"wallet":110.02,"laz":0,"inv":944.3,"assets":7763.9,"loan":5000,"cap":5001.0,"ret":7522.52,"draw":9759.62,"le":7763.9,"chk":0.0},"2026-06":{"cash":7677.08,"wallet":440.01,"laz":19.95,"inv":3098.64,"assets":11235.68,"loan":5000,"cap":5001.0,"ret":11974.61,"draw":10739.93,"le":11235.68,"chk":0.0},"2026-07":{"cash":6396.84,"wallet":281.65,"laz":153.88,"inv":3491.68,"assets":10324.05,"loan":4600.0,"cap":5001.0,"ret":19947.8,"draw":19224.75,"le":10324.05,"chk":0.0},"2026-08":{"cash":6090.99,"wallet":63.14,"laz":468.16,"inv":2927.79,"assets":9550.08,"loan":4600.0,"cap":5001.0,"ret":31090.52,"draw":31141.44,"le":9550.08,"chk":0.0},"2026-09":{"cash":8297.46,"wallet":311.39,"laz":1076.47,"inv":4393.41,"assets":14078.73,"loan":4400.0,"cap":5001.0,"ret":34464.86,"draw":29787.13,"le":14078.73,"chk":0.0},"2026-10":{"cash":7382.73,"wallet":136.78,"laz":1682.61,"inv":3649.7,"assets":12851.82,"loan":4200.0,"cap":5001.0,"ret":36527.81,"draw":32876.99,"le":12851.82,"chk":0.0},"2026-11":{"cash":7311.13,"wallet":244.01,"laz":1991.88,"inv":3383.4,"assets":12930.42,"loan":4000.0,"cap":5001.0,"ret":44740.66,"draw":40811.24,"le":12930.42,"chk":0.0}}};
-const ACCT = { basis: 'recon', from: '', to: '', init: false };
+const ACCT = { ym: '', init: false };
 const MON_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const RECON_NOTE = 'Reconciled to the DBS account to 30 Nov 2026. Bike-build parts paid through Ming are not costed yet, so profit is overstated by that amount.';
-const LEDGER_NOTE = 'Live from the bnbhq ledger, not reconciled to the bank. Unpaid or unrecorded items will be missing.';
+const RECON_NOTE = 'Reconciled to the DBS account. Bike-build parts paid through Ming are not costed yet, so profit is overstated by that amount.';
+const LIVE_NOTE = 'Live from the bnbhq ledger. Not yet reconciled to the bank, so some items may be missing.';
 
 function monLabel(ym) { const [y, m] = ym.split('-'); return MON_NAMES[+m - 1] + ' ' + y.slice(2); }
 function monLong(ym) { const [y, m] = ym.split('-'); return MON_NAMES[+m - 1] + ' ' + y; }
 function monEnd(ym) { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
+function monClosed(ym) { return monEnd(ym) < todaySG(); }
 function fmtN(v) {
   const n = Math.round((Number(v) || 0) * 100) / 100;
   if (n === 0) return '–';
@@ -3887,11 +3900,12 @@ function fmtN(v) {
   return n < 0 ? '(' + s + ')' : s;
 }
 function fmtBig(v) {
+  if (v === null || v === undefined) return '–';
   const n = Number(v) || 0;
   return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-SG', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 }
 
-/* ---------- monthly data builders ---------- */
+/* ---------- monthly data ---------- */
 function reconMonthly() {
   return RECON.months.map(ym => {
     const N = RECON.N[ym], B = RECON.BS[ym];
@@ -3937,278 +3951,279 @@ function ledgerMonthly() {
     return {
       ym, basis: 'ledger',
       L: { rev, revSvc, revSales: rev - revSvc, cogs, platfees, opex, gp, np, cashIn, cashOut, cashOpen, cashClose, ar, inv, assets, liab, cap, ret, le: liab + cap + ret, chk: assets - (liab + cap + ret) },
-      n: { rev, cogs, gp, exp: platfees + opex, np, pur: stockBought, capin: cap },
-      b: { liquid: cashClose, stock: inv, assets, loan: liab, draw: 0 }
+      n: { rev, cogs, gp, exp: platfees + opex, np, pur: stockBought, capin: byType(E, 'equity', 'credit') },
+      b: { liquid: null, stock: inv, assets, loan: liab, draw: 0 }   // ledger cash is not the bank balance, so no cash figure until reconciled
     };
   });
 }
 
-function acctMonthly() { return ACCT.basis === 'recon' ? reconMonthly() : ledgerMonthly(); }
-function inAcctPeriod(ym) {
-  const from = ACCT.from || '0000-00-00', to = ACCT.to || '9999-99-99';
-  return monEnd(ym) >= from && (ym + '-01') <= to;
+function acctMonthly() {
+  const r = reconMonthly();
+  const lastR = r.length ? r[r.length - 1].ym : '0000-00';
+  return r.concat(ledgerMonthly().filter(m => m.ym > lastR));
 }
+function acctSelected(all) { return all.find(m => m.ym === ACCT.ym) || all[all.length - 1] || null; }
+function acctDefaultMonth(all) {
+  const done = all.filter(m => monClosed(m.ym));
+  return (done.length ? done[done.length - 1] : all[all.length - 1] || { ym: '' }).ym;
+}
+const spentOf = m => m.n.cogs + m.n.exp;
 
-/* ---------- statement definitions: rows of {label, vals[], total?, rem, kind} ---------- */
+/* ---------- full statements for ONE month: rows of {label, vals[], rem, kind} ---------- */
 function stmtRows(kind, ms) {
   const rows = [];
-  const add = (label, fn, rem, o = {}) => {
-    const vals = ms.map(fn);
-    rows.push({ label, vals, total: o.noTotal ? null : vals.reduce((a, b) => a + b, 0), rem: rem || '', kind: o.kind || '' });
-  };
+  const add = (label, fn, rem, o = {}) => rows.push({ label, vals: ms.map(fn), total: null, rem: rem || '', kind: o.kind || '' });
   const head = label => rows.push({ label, head: true });
   const rec = ms.length && ms[0].basis === 'recon';
   if (kind === 'pl') {
-    head('Revenue');
+    head('Earned');
     if (rec) {
-      add('Customer sales', m => m.N.cust, 'Bank receipts incl. money Ming passed back');
+      add('Customer sales', m => m.N.cust, 'Bank receipts, incl. money Ming passed back');
       add('Shopee sales', m => m.N.sh_sales, 'After refunds');
       add('Lazada sales', m => m.N.lz_sales, 'Paid to Jon, counted here');
-      add('Total revenue', m => m.N.rev, '', { kind: 'b' });
-      head('Cost of goods');
-      add('Stock sold', m => -m.N.cogs, 'From bnbhq. Jun has a 286.50 estimate');
+      add('Total earned', m => m.N.rev, '', { kind: 'b' });
+      head('Spent');
+      add('Stock sold', m => -m.N.cogs, 'From bnbhq');
       add('Stock Jon bought', m => -m.N.jcogs, 'To confirm');
-      add('Gross profit', m => m.N.gp, '', { kind: 'b' });
-      head('Expenses');
-      add('Platform fees', m => -m.N.platfees, 'Shopee + Lazada reports');
+      add('Platform fees', m => -m.N.platfees, 'Shopee and Lazada');
       add('Bank fees', m => -m.N.bankfee, 'DBS, Carousell');
       add('Tools and other', m => -m.N.opex, 'From bnbhq');
+      add('Total spent', m => -(m.n.cogs + m.n.exp), '', { kind: 'b' });
     } else {
       add('Workshop and service', m => m.L.revSvc, 'Invoices');
       add('Shop and platform sales', m => m.L.revSales, '');
-      add('Total revenue', m => m.L.rev, '', { kind: 'b' });
-      head('Cost of goods');
+      add('Total earned', m => m.L.rev, '', { kind: 'b' });
+      head('Spent');
       add('Stock sold', m => -m.L.cogs, '');
-      add('Gross profit', m => m.L.gp, '', { kind: 'b' });
-      head('Expenses');
       add('Platform fees', m => -m.L.platfees, '');
       add('Tools and other', m => -m.L.opex, '');
+      add('Total spent', m => -(m.n.cogs + m.n.exp), '', { kind: 'b' });
     }
-    add('Net profit', m => m.n.np, 'Before paying owners', { kind: 'big' });
+    add('Profit', m => m.n.np, 'Earned less spent', { kind: 'big' });
   } else if (kind === 'cf') {
     if (rec) {
-      add('Opening cash (DBS)', m => m.N.open, '', { kind: 'b', noTotal: true });
-      head('Operating');
+      add('Cash at start (DBS)', m => m.N.open, '', { kind: 'b' });
       add('Customer receipts', m => m.N.cust, '');
       add('Shopee payouts', m => m.N.shopee_pay, 'Wallet withdrawals');
       add('Paid to Ming', m => -m.N.ming, 'Costs and drawings, not split');
       add('Fees', m => -m.N.bankfee, '');
       add('Stock Jon bought', m => -m.N.jcogs, 'To confirm');
-      add('Cash from operations', m => m.N.cust + m.N.shopee_pay - m.N.ming - m.N.bankfee - m.N.jcogs, '', { kind: 'b' });
-      head('Financing');
-      add('Capital from Ming', m => m.N.cap, '');
-      add('Loan from Jon', m => m.N.loan_in, 'Repayable');
-      add('Loan repaid to Jon', m => -m.N.rep, '5 x 200');
-      add('Cash from financing', m => m.N.cap + m.N.loan_in - m.N.rep, '', { kind: 'b' });
-      add('Closing cash (DBS)', m => m.N.close, 'Ties to bank', { kind: 'big', noTotal: true });
+      add('Capital and loan in', m => m.N.cap + m.N.loan_in, 'Ming capital, Jon loan');
+      add('Loan repaid to Jon', m => -m.N.rep, '');
+      add('Cash at end (DBS)', m => m.N.close, 'Ties to the bank statement', { kind: 'big' });
     } else {
-      add('Opening cash', m => m.L.cashOpen, '', { kind: 'b', noTotal: true });
+      add('Cash at start', m => m.L.cashOpen, '', { kind: 'b' });
       add('Cash in', m => m.L.cashIn, 'Payments received');
       add('Cash out', m => -m.L.cashOut, 'Purchases and expenses');
-      add('Net cash movement', m => m.L.cashIn - m.L.cashOut, '', { kind: 'b' });
-      add('Closing cash', m => m.L.cashClose, 'Ledger Cash account', { kind: 'big', noTotal: true });
+      add('Cash at end', m => m.L.cashClose, 'Ledger only, not the bank balance', { kind: 'big' });
     }
   } else if (kind === 'bs') {
-    const o = { noTotal: true };
     if (rec) {
       head('What the business has');
-      add('Cash in DBS', m => m.B.cash, '', o);
-      add('Shopee wallet', m => m.B.wallet, 'Not withdrawn yet', o);
-      add('Lazada money', m => m.B.laz, 'Held by Jon', o);
-      add('Stock', m => m.B.inv, 'Bought less sold, per bnbhq', o);
-      add('Total assets', m => m.B.assets, '', { ...o, kind: 'b' });
-      head('What it owes and who owns it');
-      add('Owed to Jon', m => m.B.loan, 'Loan balance', o);
-      add('Ming capital', m => m.B.cap, '', o);
-      add('Profit to date', m => m.B.ret, 'Cumulative', o);
-      add('Paid to Ming, unallocated', m => -m.B.draw, 'Treated as drawings for now', o);
-      add('Total owed and owned', m => m.B.le, '', { ...o, kind: 'big' });
-      add('Check (should be 0)', m => m.B.chk, '', o);
+      add('Cash in DBS', m => m.B.cash, '');
+      add('Shopee wallet', m => m.B.wallet, 'Not withdrawn yet');
+      add('Lazada money', m => m.B.laz, 'Held by Jon');
+      add('Stock', m => m.B.inv, 'Bought less sold, per bnbhq');
+      add('Total assets', m => m.B.assets, '', { kind: 'b' });
+      head('Who it belongs to');
+      add('Owed to Jon', m => m.B.loan, 'Loan balance');
+      add('Ming capital', m => m.B.cap, '');
+      add('Profit to date', m => m.B.ret, 'Since the start');
+      add('Paid to Ming, unallocated', m => -m.B.draw, 'Treated as drawings for now');
+      add('Total', m => m.B.le, 'Matches total assets', { kind: 'big' });
     } else {
       head('What the business has');
-      add('Cash', m => m.L.cashClose, '', o);
-      add('Money owed by customers', m => m.L.ar, 'Unpaid invoices', o);
-      add('Stock', m => m.L.inv, '', o);
-      add('Total assets', m => m.L.assets, '', { ...o, kind: 'b' });
-      head('What it owes and who owns it');
-      add('Owed (liabilities)', m => m.L.liab, '', o);
-      add('Capital', m => m.L.cap, '', o);
-      add('Profit to date', m => m.L.ret, 'Cumulative', o);
-      add('Total owed and owned', m => m.L.le, '', { ...o, kind: 'big' });
-      add('Difference', m => m.L.chk, 'Opening capital not recorded', o);
+      add('Money owed by customers', m => m.L.ar, 'Unpaid invoices');
+      add('Stock', m => m.L.inv, '');
+      add('Total assets', m => m.L.assets, 'Includes ledger cash', { kind: 'b' });
+      head('Who it belongs to');
+      add('Owed (liabilities)', m => m.L.liab, '');
+      add('Capital', m => m.L.cap, '');
+      add('Profit to date', m => m.L.ret, 'Since the start');
+      add('Total', m => m.L.le, '', { kind: 'big' });
+      add('Difference', m => m.L.chk, 'Opening capital not recorded', {});
     }
   }
   return rows;
 }
 
-/* ---------- rendering ---------- */
-function stmtTableHtml(rows, ms, opts = {}) {
-  const showTotal = rows.some(r => r.total !== null && r.total !== undefined && !r.head) && opts.total !== false;
-  const hdr = `<tr><th class="ms-lab"></th>${ms.map(m => `<th>${monLabel(m.ym)}</th>`).join('')}${showTotal ? '<th>Total</th>' : ''}<th class="ms-rem">Remarks</th></tr>`;
+function stmtTableHtml(rows, ms) {
+  const cols = ms.length + 2;
+  const hdr = `<tr><th class="ms-lab"></th>${ms.map(m => `<th>${monLabel(m.ym)}</th>`).join('')}<th class="ms-rem">Remarks</th></tr>`;
   const body = rows.map(r => {
-    if (r.head) return `<tr class="ms-head"><td colspan="${ms.length + (showTotal ? 3 : 2)}">${escapeHtml(r.label)}</td></tr>`;
-    const cls = r.kind ? ' ms-' + r.kind : '';
-    return `<tr class="${cls.trim()}"><td class="ms-lab">${escapeHtml(r.label)}</td>${r.vals.map(v => `<td class="${v < 0 ? 'neg' : ''}">${fmtN(v)}</td>`).join('')}${showTotal ? `<td class="ms-tot">${r.total === null ? '' : fmtN(r.total)}</td>` : ''}<td class="ms-rem">${escapeHtml(r.rem)}</td></tr>`;
+    if (r.head) return `<tr class="ms-head"><td colspan="${cols}">${escapeHtml(r.label)}</td></tr>`;
+    const cls = r.kind ? 'ms-' + r.kind : '';
+    return `<tr class="${cls}"><td class="ms-lab">${escapeHtml(r.label)}</td>${r.vals.map(v => `<td class="${v < 0 ? 'neg' : ''}">${fmtN(v)}</td>`).join('')}<td class="ms-rem">${escapeHtml(r.rem)}</td></tr>`;
   }).join('');
   return `<table class="ms-table"><thead>${hdr}</thead><tbody>${body}</tbody></table>`;
 }
 
-function acctNoteHtml() {
-  return `<div class="ms-note">${escapeHtml(ACCT.basis === 'recon' ? RECON_NOTE : LEDGER_NOTE)}</div>`;
-}
-
-function renderStatements() {
-  const all = acctMonthly();
-  const ms = all.filter(m => inAcctPeriod(m.ym));
-  [['pl', 'acctPlBody'], ['cf', 'acctCfBody'], ['bs', 'acctBsBody']].forEach(([k, id]) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (!ms.length) { el.innerHTML = '<div class="ms-empty">No ' + (ACCT.basis === 'recon' ? 'reconciled' : 'ledger') + ' months in this period.' + (ACCT.basis === 'recon' ? ' Switch to “Live ledger” to see newer months.' : '') + '</div>'; return; }
-    el.innerHTML = acctNoteHtml() + '<div class="ms-scroll">' + stmtTableHtml(stmtRows(k, ms), ms) + '</div>';
-  });
-}
-
+/* ---------- rendering ---------- */
 function bigCard(label, value, sub, cls = '') {
   return `<div class="bn-card ${cls}"><div class="bn-lbl">${label}</div><div class="bn-val">${value}</div><div class="bn-sub">${sub || '&nbsp;'}</div></div>`;
 }
 
-function renderBigNumbers() {
+function renderMonthPicker(all) {
+  const sel = document.getElementById('acctMonth');
+  if (!sel) return;
+  sel.innerHTML = all.slice().reverse().map(m => `<option value="${m.ym}">${monLong(m.ym)}${monClosed(m.ym) ? '' : ' (so far)'}</option>`).join('');
+  sel.value = ACCT.ym;
+  const i = all.findIndex(m => m.ym === ACCT.ym);
+  const prev = document.getElementById('acctPrev'), next = document.getElementById('acctNext');
+  if (prev) prev.disabled = i <= 0;
+  if (next) next.disabled = i < 0 || i >= all.length - 1;
+}
+
+function renderBigNumbers(all, cur) {
   const el = document.getElementById('acctBigNums');
   if (!el) return;
-  const all = acctMonthly();
-  const per = all.filter(m => inAcctPeriod(m.ym));
-  const sum = (arr, f) => arr.reduce((s, m) => s + f(m), 0);
-  const lastIn = arr => arr.length ? arr[arr.length - 1] : null;
-  const pEnd = lastIn(per) || null;       // balances at end of selected period
-  const aEnd = lastIn(all) || null;       // balances today
-  const label = !per.length ? 'No months in period' : per.length === 1 ? monLong(per[0].ym) : monLong(per[0].ym) + ' to ' + monLong(per[per.length - 1].ym);
-  const pRev = sum(per, m => m.n.rev), pNp = sum(per, m => m.n.np);
-  const margin = pRev ? Math.round(1000 * pNp / pRev) / 10 : 0;
-  const aNp = sum(all, m => m.n.np), aRev = sum(all, m => m.n.rev);
-  const capIn = sum(all, m => m.n.capin), stockAll = sum(all, m => m.n.pur);
-  const warn = ACCT.basis === 'recon' && aEnd && aEnd.b.draw > 0
-    ? `Overstated until ${money(aEnd.b.draw)} paid to Ming is allocated to costs` : (ACCT.basis === 'recon' ? '' : 'Live ledger, not bank-reconciled');
+  if (!cur) { el.innerHTML = '<div class="ms-empty">No accounting entries yet.</div>'; return; }
+  const sum = f => all.reduce((s, m) => s + f(m), 0);
+  const last = all[all.length - 1];
+  const rec = cur.basis === 'recon';
+  const draw = all.filter(m => m.basis === 'recon').slice(-1)[0];
   el.innerHTML = `
-    <div class="bn-section">Selected period · ${escapeHtml(label)}</div>
+    <div class="bn-section">${monLong(cur.ym)}${monClosed(cur.ym) ? '' : ' · so far'} <span class="bn-tag ${rec ? 'ok' : ''}">${rec ? 'Reconciled to bank' : 'Live, not reconciled'}</span></div>
     <div class="bn-grid">
-      ${bigCard('Net profit', fmtBig(pNp), warn, 'bn-hero')}
-      ${bigCard('Revenue', fmtBig(pRev), 'Sales in period')}
-      ${bigCard('Gross profit', fmtBig(sum(per, m => m.n.gp)), 'After cost of goods')}
-      ${bigCard('Profit margin', margin + '%', 'Net profit ÷ revenue')}
-      ${bigCard('Cost of goods', fmtBig(sum(per, m => m.n.cogs)), 'Stock sold')}
-      ${bigCard('Running costs', fmtBig(sum(per, m => m.n.exp)), 'Fees, tools, other')}
-      ${bigCard('Stock bought', fmtBig(sum(per, m => m.n.pur)), 'Purchases in period')}
-      ${bigCard('Cash and platform money', pEnd ? fmtBig(pEnd.b.liquid) : '–', 'At end of period')}
+      ${bigCard('Earned', fmtBig(cur.n.rev), 'Sales this month')}
+      ${bigCard('Spent', fmtBig(spentOf(cur)), 'Stock, fees, expenses')}
+      ${bigCard('Profit', fmtBig(cur.n.np), 'Earned less spent', 'bn-hero')}
+      ${bigCard('Cash on hand', fmtBig(cur.b.liquid), rec ? 'Bank, Shopee, Lazada' : 'After the bank is reconciled')}
     </div>
-    <div class="bn-section" style="margin-top:18px">Since the start · ${all.length ? monLong(all[0].ym) + ' to ' + monLong(all[all.length - 1].ym) : '–'}</div>
+    <div class="bn-section" style="margin-top:18px">Since the start</div>
     <div class="bn-grid">
-      ${bigCard('Total net profit', fmtBig(aNp), warn, 'bn-hero')}
-      ${bigCard('Total revenue', fmtBig(aRev), 'All sales')}
-      ${bigCard('Put in upfront', fmtBig(capIn), ACCT.basis === 'recon' ? 'Ming capital + Jon loan' : 'Capital in ledger')}
-      ${bigCard('Total stock bought', fmtBig(stockAll), 'All purchases')}
-      ${bigCard('Stock on hand', aEnd ? fmtBig(aEnd.b.stock) : '–', 'Bought less sold')}
-      ${bigCard('Total assets', aEnd ? fmtBig(aEnd.b.assets) : '–', 'Cash, platforms, stock')}
-      ${bigCard('Owed to Jon', aEnd ? fmtBig(aEnd.b.loan) : '–', ACCT.basis === 'recon' ? 'Loan balance' : 'Liabilities')}
-      ${bigCard('Paid to Ming, unallocated', aEnd ? fmtBig(aEnd.b.draw) : '–', ACCT.basis === 'recon' ? 'Not yet split into costs' : 'Not tracked in ledger')}
-    </div>
-    <div class="ms-note" style="margin-top:12px">${escapeHtml(ACCT.basis === 'recon' ? RECON_NOTE : LEDGER_NOTE)}</div>`;
+      ${bigCard('Total earned', fmtBig(sum(m => m.n.rev)), '')}
+      ${bigCard('Total spent', fmtBig(sum(spentOf)), '')}
+      ${bigCard('Total profit', fmtBig(sum(m => m.n.np)), draw && draw.b.draw > 0 ? 'Overstated until ' + money(draw.b.draw) + ' paid to Ming is split into costs' : '', 'bn-hero')}
+      ${bigCard('Put in upfront', fmtBig(sum(m => m.n.capin)), 'Ming capital + Jon loan')}
+    </div>`;
 }
+
+function renderHistory(all) {
+  const el = document.getElementById('acctHistory');
+  if (!el) return;
+  if (!all.length) { el.innerHTML = ''; return; }
+  const rows = all.slice().reverse().map(m => `<tr class="${m.ym === ACCT.ym ? 'sel' : ''}" onclick="selectAcctMonth('${m.ym}')">
+      <td class="ms-lab">${monLong(m.ym)}${monClosed(m.ym) ? '' : ' <span class="bn-tag">so far</span>'}</td>
+      <td>${fmtN(m.n.rev)}</td><td>${fmtN(spentOf(m))}</td><td class="${m.n.np < 0 ? 'neg' : ''}"><b>${fmtN(m.n.np)}</b></td>
+      <td class="ms-rem">${m.basis === 'recon' ? 'Reconciled' : 'Live'}</td></tr>`).join('');
+  const tot = f => all.reduce((s, m) => s + f(m), 0);
+  el.innerHTML = `<div class="card" style="border-top:3px solid #f6ca14"><div class="card-header"><div class="card-title">Month by month</div><div style="font-size:11px;color:var(--text3)">Tap a month to open it</div></div>
+    <div class="ms-scroll"><table class="ms-table hist"><thead><tr><th class="ms-lab">Month</th><th>Earned</th><th>Spent</th><th>Profit</th><th class="ms-rem">Status</th></tr></thead>
+    <tbody>${rows}<tr class="ms-big"><td class="ms-lab">Total</td><td>${fmtN(tot(m => m.n.rev))}</td><td>${fmtN(tot(spentOf))}</td><td>${fmtN(tot(m => m.n.np))}</td><td></td></tr></tbody></table></div></div>`;
+}
+
+function renderStatements(cur) {
+  [['pl', 'acctPlBody'], ['cf', 'acctCfBody'], ['bs', 'acctBsBody']].forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!cur) { el.innerHTML = '<div class="ms-empty">No data yet.</div>'; return; }
+    el.innerHTML = `<div class="ms-note">${escapeHtml(cur.basis === 'recon' ? RECON_NOTE : LIVE_NOTE)}</div><div class="ms-scroll">${stmtTableHtml(stmtRows(k, [cur]), [cur])}</div>`;
+  });
+}
+
+function renderMonthEndBanner(all) {
+  const el = document.getElementById('acctBanner');
+  if (!el) return;
+  const done = all.filter(m => monClosed(m.ym));
+  const m = done.length ? done[done.length - 1] : null;
+  let seen = false;
+  try { seen = !!m && localStorage.getItem('bnb_acct_pack_' + m.ym) === '1'; } catch (e) {}
+  if (!m || seen) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="ms-banner"><div><b>${monLong(m.ym)} is closed.</b> Your month-end report and reconciliation file are ready.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" onclick="downloadMonthPack('${m.ym}')">Download both</button>
+    <button class="btn btn-ghost btn-sm" onclick="dismissMonthBanner('${m.ym}')">Dismiss</button></div></div>`;
+}
+function markPackSeen(ym) { try { localStorage.setItem('bnb_acct_pack_' + ym, '1'); } catch (e) {} }
+function dismissMonthBanner(ym) { markPackSeen(ym); renderMonthEndBanner(acctMonthly()); }
 
 function renderAcctAll() {
-  const sel = document.getElementById('acctBasis');
-  if (sel && sel.value !== ACCT.basis) sel.value = ACCT.basis;
-  const f = document.getElementById('acctFrom'), t = document.getElementById('acctTo');
-  if (f) f.value = ACCT.from || '';
-  if (t) t.value = ACCT.to || '';
-  renderBigNumbers();
-  renderStatements();
-}
-
-function setAcctPeriod(kind) {
-  const now = new Date(todaySG() + 'T00:00:00');
-  const ymd = d => d.toISOString().slice(0, 10);
-  const mk = (y, m, d) => ymd(new Date(Date.UTC(y, m, d)));
-  if (kind === 'thisMonth') { ACCT.from = mk(now.getFullYear(), now.getMonth(), 1); ACCT.to = mk(now.getFullYear(), now.getMonth() + 1, 0); }
-  else if (kind === 'lastMonth') { ACCT.from = mk(now.getFullYear(), now.getMonth() - 1, 1); ACCT.to = mk(now.getFullYear(), now.getMonth(), 0); }
-  else if (kind === 'thisYear') { ACCT.from = mk(now.getFullYear(), 0, 1); ACCT.to = mk(now.getFullYear(), 11, 31); }
-  else if (kind === 'latest') {
-    const all = acctMonthly();
-    if (all.length) { const ym = all[all.length - 1].ym; ACCT.from = ym + '-01'; ACCT.to = monEnd(ym); }
-  } else { ACCT.from = ''; ACCT.to = ''; }
-  renderAcctAll();
-}
-function onAcctPeriodInput() {
-  ACCT.from = document.getElementById('acctFrom').value || '';
-  ACCT.to = document.getElementById('acctTo').value || '';
-  renderAcctAll();
-}
-function onAcctBasisChange() {
-  ACCT.basis = document.getElementById('acctBasis').value;
-  setAcctPeriod('latest');
-}
-function initAcctPeriod() {
-  if (ACCT.init) return;
-  ACCT.init = true;
-  setAcctPeriod('latest');
-}
-
-/* ---------- PDF pack (same look as invoices: logo, black/white, yellow footer) ---------- */
-function acctPdfPages() {
   const all = acctMonthly();
-  const ms = all.filter(m => inAcctPeriod(m.ym));
-  const rangeLbl = ms.length ? (ms.length === 1 ? monLong(ms[0].ym) : monLong(ms[0].ym) + ' to ' + monLong(ms[ms.length - 1].ym)) : '';
+  if (!ACCT.ym || !all.some(m => m.ym === ACCT.ym)) ACCT.ym = acctDefaultMonth(all);
+  const cur = acctSelected(all);
+  renderMonthPicker(all);
+  renderMonthEndBanner(all);
+  renderBigNumbers(all, cur);
+  renderHistory(all);
+  renderStatements(cur);
+}
+function selectAcctMonth(ym) { ACCT.ym = ym; renderAcctAll(); }
+function stepAcctMonth(d) {
+  const all = acctMonthly(); const i = all.findIndex(m => m.ym === ACCT.ym);
+  if (i < 0) return; const j = Math.min(all.length - 1, Math.max(0, i + d)); ACCT.ym = all[j].ym; renderAcctAll();
+}
+function initAcctPeriod() { if (ACCT.init) return; ACCT.init = true; }
+
+/* ---------- downloads ---------- */
+function acctPdfPages(ym) {
+  const all = acctMonthly();
+  const cur = all.find(m => m.ym === ym);
+  if (!cur) return '';
   const header = `<div class="inv-header"><img class="svc-logo" src="${BNB_LOGO_DATA_URI}" alt="Bike&amp;Butter">
       <div class="inv-company"><div class="inv-company-name">Bike&amp;Butter</div><div class="inv-company-uen">UEN: 53521776E</div></div></div>`;
   const footer = `<div class="svc-footer">Bike&amp;Butter — UEN 53521776E — Internal management accounts, not audited</div>`;
-  const note = ACCT.basis === 'recon' ? RECON_NOTE : LEDGER_NOTE;
-  const page = (title, inner) => `<div class="inv-page"><div class="inv-body" style="padding:30px 26px 0">${header}
+  const note = cur.basis === 'recon' ? RECON_NOTE : LIVE_NOTE;
+  const page = (title, inner) => `<div class="inv-page"><div class="inv-body" style="padding:30px 36px 0">${header}
       <div class="inv-title" style="font-size:24px;margin:16px 0 4px">${title}</div>
-      <div style="text-align:center;font-size:11px;color:#777;margin-bottom:14px">${escapeHtml(rangeLbl)}</div>
+      <div style="text-align:center;font-size:11px;color:#777;margin-bottom:16px">${monLong(ym)}</div>
       ${inner}<div class="ms-note" style="margin-top:14px">${escapeHtml(note)}</div></div>${footer}</div>`;
-  const pages = [];
-  // big numbers page
-  const per = ms, sum = (f) => per.reduce((s, m) => s + f(m), 0);
-  const aEnd = all.length ? all[all.length - 1] : null, pEnd = per.length ? per[per.length - 1] : null;
-  const cells = [
-    ['Net profit', sum(m => m.n.np)], ['Revenue', sum(m => m.n.rev)], ['Gross profit', sum(m => m.n.gp)], ['Cost of goods', sum(m => m.n.cogs)],
-    ['Running costs', sum(m => m.n.exp)], ['Stock bought', sum(m => m.n.pur)], ['Cash and platform money', pEnd ? pEnd.b.liquid : 0], ['Total assets', pEnd ? pEnd.b.assets : 0],
-    ['Owed to Jon', pEnd ? pEnd.b.loan : 0], ['Put in upfront', all.reduce((s, m) => s + m.n.capin, 0)]
+  const upto = all.filter(m => m.ym <= ym);
+  const cells = [['Earned', cur.n.rev], ['Spent', spentOf(cur)], ['Profit', cur.n.np], ['Cash on hand', cur.b.liquid],
+    ['Total profit since start', upto.reduce((s, m) => s + m.n.np, 0)], ['Put in upfront', upto.reduce((s, m) => s + m.n.capin, 0)]];
+  const hist = upto.slice(-12).reverse().map(m => `<tr><td class="ms-lab">${monLong(m.ym)}</td><td>${fmtN(m.n.rev)}</td><td>${fmtN(spentOf(m))}</td><td><b>${fmtN(m.n.np)}</b></td></tr>`).join('');
+  const pages = [
+    page('MONTHLY REPORT', `<div class="pdf-big">${cells.map(([l, v]) => `<div class="pdf-bn"><div class="l">${l}</div><div class="v">${fmtBig(v)}</div></div>`).join('')}</div>
+      <div class="pdf-ms" style="margin-top:20px"><table class="ms-table"><thead><tr><th class="ms-lab">Month</th><th>Earned</th><th>Spent</th><th>Profit</th></tr></thead><tbody>${hist}</tbody></table></div>`)
   ];
-  pages.push(page('KEY NUMBERS', `<div class="pdf-big">${cells.map(([l, v]) => `<div class="pdf-bn"><div class="l">${l}</div><div class="v">${fmtBig(v)}</div></div>`).join('')}</div>`));
-  // statements, 6 months per page
-  const chunk = 6;
   [['pl', 'PROFIT AND LOSS'], ['cf', 'CASH FLOW'], ['bs', 'BALANCE SHEET']].forEach(([k, title]) => {
-    for (let i = 0; i < Math.max(ms.length, 1); i += chunk) {
-      const part = ms.slice(i, i + chunk);
-      if (!part.length) continue;
-      const rows = stmtRows(k, part);
-      // Totals only make sense across the full period, so show them on the last chunk using full-period sums
-      const full = stmtRows(k, ms);
-      rows.forEach((r, idx) => { if (!r.head) r.total = full[idx].total; });
-      const isLast = i + chunk >= ms.length;
-      pages.push(page(title + (ms.length > chunk ? ` (${Math.floor(i / chunk) + 1}/${Math.ceil(ms.length / chunk)})` : ''), `<div class="pdf-ms">${stmtTableHtml(rows, part, { total: isLast })}</div>`));
-    }
+    pages.push(page(title, `<div class="pdf-ms">${stmtTableHtml(stmtRows(k, [cur]), [cur])}</div>`));
   });
   return pages.join('');
 }
 
-async function downloadAcctPdf() {
-  const all = acctMonthly();
-  if (!all.filter(m => inAcctPeriod(m.ym)).length) { alert('No months in this period to export.'); return; }
+async function downloadAcctPdf(ym) {
+  ym = ym || ACCT.ym;
   const container = makeOffscreenContainer();
   try {
-    container.innerHTML = acctPdfPages();
+    container.innerHTML = acctPdfPages(ym);
     await new Promise(r => setTimeout(r, 80));
     const pageEls = Array.from(container.querySelectorAll('.inv-page'));
-    const per = all.filter(m => inAcctPeriod(m.ym));
-    const tag = per.length === 1 ? per[0].ym : per[0].ym + ' to ' + per[per.length - 1].ym;
-    await downloadPdfFromPages(pageEls, 'Bike and Butter statements ' + tag + '.pdf');
+    if (!pageEls.length) { alert('Nothing to export for this month.'); return; }
+    await downloadPdfFromPages(pageEls, 'Bike and Butter monthly report ' + ym + '.pdf');
+    markPackSeen(ym);
   } catch (e) {
     console.error(e);
     alert('PDF generation failed: ' + e.message);
   } finally {
     document.body.removeChild(container);
   }
+}
+
+function csvCell(v) { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function downloadAcctCsv(ym) {
+  ym = ym || ACCT.ym;
+  const rows = LEDGER.filter(e => e.account === 'Cash' && String(e.entry_date).slice(0, 7) === ym)
+    .sort((a, b) => String(a.entry_date).localeCompare(String(b.entry_date)));
+  const lines = [['Date', 'What', 'Money in', 'Money out', 'Source', 'Matched in DBS? (Y/N)', 'Remarks']];
+  let tin = 0, tout = 0;
+  rows.forEach(e => {
+    const amt = Number(e.amount), isIn = e.entry_type === 'debit';
+    if (isIn) tin += amt; else tout += amt;
+    lines.push([e.entry_date, e.memo || e.category || '', isIn ? amt.toFixed(2) : '', isIn ? '' : amt.toFixed(2), e.source_type || '', '', '']);
+  });
+  lines.push([], ['Total', '', tin.toFixed(2), tout.toFixed(2), '', '', ''], ['Net', '', (tin - tout).toFixed(2), '', '', '', '']);
+  const csv = '﻿' + lines.map(l => l.map(csvCell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'Bike and Butter reconciliation file ' + ym + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  markPackSeen(ym);
+}
+
+async function downloadMonthPack(ym) {
+  downloadAcctCsv(ym);
+  await downloadAcctPdf(ym);
+  renderMonthEndBanner(acctMonthly());
 }
 
 /* ============ PURCHASES (drives WAC + stock qty up) ============ */
