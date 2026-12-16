@@ -413,6 +413,44 @@ tbody tr.clickable:hover { background: var(--bg3); }
 .svc-photos-grid img { width: 100px; height: 100px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd; }
 .svc-footer { flex-shrink: 0; background: #f6ca14; padding: 12px 44px; text-align: center; font-size: 11.5px; color: #111; }
 
+
+/* ===== Accounting: big numbers + monthly statements (B&B black / white / yellow) ===== */
+.bn-section { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text2); margin-bottom: 8px; }
+.bn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.bn-card { background: var(--bg2); border: 1px solid var(--border); border-top: 3px solid #f6ca14; border-radius: var(--radius-lg); padding: 14px 16px 12px; box-shadow: var(--shadow); min-width: 0; }
+.bn-card .bn-lbl { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.bn-card .bn-val { font-family: var(--font-display); font-size: 30px; font-weight: 600; letter-spacing: -.5px; line-height: 1.1; color: var(--text); }
+.bn-card .bn-sub { font-size: 11px; color: var(--text3); margin-top: 6px; line-height: 1.35; }
+.bn-card.bn-hero { background: #111; border-color: #111; border-top-color: #f6ca14; }
+.bn-card.bn-hero .bn-lbl { color: rgba(255,255,255,.6); }
+.bn-card.bn-hero .bn-val { color: #f6ca14; }
+.bn-card.bn-hero .bn-sub { color: rgba(255,255,255,.5); }
+@media (max-width: 900px) { .bn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bn-card .bn-val { font-size: 24px; } }
+.ms-scroll { overflow-x: auto; }
+.ms-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ms-table th { text-align: right; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #111; padding: 8px 8px; border-bottom: 2px solid #111; white-space: nowrap; }
+.ms-table td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.ms-table td.neg { color: var(--red); }
+.ms-table .ms-lab { text-align: left; font-weight: 500; position: sticky; left: 0; background: var(--bg2); min-width: 150px; }
+.ms-table th.ms-lab { z-index: 1; }
+.ms-table .ms-rem { text-align: left; color: var(--text3); font-size: 11px; white-space: normal; min-width: 150px; }
+.ms-table .ms-tot { font-weight: 700; background: #fbf7e4; }
+.ms-table tr.ms-head td { text-align: left; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.1px; color: var(--text2); padding-top: 14px; border-bottom: 1px solid var(--border2); background: var(--bg2); }
+.ms-table tr.ms-b td { font-weight: 700; background: var(--bg3); }
+.ms-table tr.ms-b td.ms-rem { font-weight: 400; }
+.ms-table tr.ms-big td { font-weight: 800; font-size: 13px; border-top: 2px solid #111; border-bottom: 3px solid #f6ca14; background: var(--bg2); }
+.ms-table tr.ms-big td.ms-rem { font-weight: 400; font-size: 11px; }
+.ms-note { font-size: 11px; color: #7a6212; background: #fbf7e4; border-left: 3px solid #f6ca14; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; line-height: 1.45; }
+.ms-empty { padding: 28px 8px; color: var(--text3); font-size: 13px; text-align: center; }
+.pdf-big { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pdf-bn { border: 1px solid #ddd; border-top: 3px solid #f6ca14; border-radius: 6px; padding: 12px 14px; }
+.pdf-bn .l { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #555; margin-bottom: 4px; }
+.pdf-bn .v { font-size: 26px; font-weight: 800; color: #111; }
+.pdf-ms .ms-table { font-size: 9.5px; }
+.pdf-ms .ms-table th, .pdf-ms .ms-table td { padding: 6px 4px; }
+.pdf-ms .ms-table .ms-lab { min-width: 0; width: 150px; position: static; }
+.pdf-ms .ms-table .ms-rem { min-width: 0; width: 130px; font-size: 9px; }
+
 #printRoot { display: none; }
 @media print {
   html, body { background: white !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
@@ -1206,13 +1244,37 @@ tr.rent-pending td { background: #fffbf0; }
         <div class="page-header">
           <div><div class="page-title">Accounting</div><div class="page-subtitle">Computed live from every invoice, purchase, and sale — plus manual adjustments</div></div>
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:16px">
-          <button class="btn btn-secondary" id="acctTabIncomeBtn" onclick="switchAcctView('income')">Income Statement</button>
-          <button class="btn btn-ghost" id="acctTabBalanceBtn" onclick="switchAcctView('balance')">Balance Sheet</button>
+        <div class="card" style="margin-bottom:16px;border-top:3px solid #f6ca14"><div class="card-body" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+          <div class="field" style="margin:0"><label>Basis</label>
+            <select id="acctBasis" onchange="onAcctBasisChange()" style="border:1px solid var(--border2);border-radius:6px;padding:8px 11px;font-size:13px;font-family:inherit">
+              <option value="recon">Reconciled to bank (May–Nov 2026)</option>
+              <option value="ledger">Live ledger (all months)</option>
+            </select></div>
+          <div class="field" style="margin:0"><label>From</label><input type="date" id="acctFrom" onchange="onAcctPeriodInput()"></div>
+          <div class="field" style="margin:0"><label>To</label><input type="date" id="acctTo" onchange="onAcctPeriodInput()"></div>
+          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('latest')">Latest month</button>
+          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('lastMonth')">Last month</button>
+          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('thisYear')">This year</button>
+          <button class="btn btn-ghost btn-sm" onclick="setAcctPeriod('all')">All time</button>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="downloadAcctPdf()">Download PDF</button>
+        </div></div>
+
+        <div id="acctBigNums" style="margin-bottom:20px"></div>
+
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="btn btn-secondary" id="acctTabPlBtn" onclick="switchAcctView('pl')">Profit &amp; Loss</button>
+          <button class="btn btn-ghost" id="acctTabCfBtn" onclick="switchAcctView('cf')">Cash Flow</button>
+          <button class="btn btn-ghost" id="acctTabBsBtn" onclick="switchAcctView('bs')">Balance Sheet</button>
           <button class="btn btn-ghost" id="acctTabJournalBtn" onclick="switchAcctView('journal')">Journal</button>
+          <button class="btn btn-ghost" id="acctTabIncomeBtn" onclick="switchAcctView('income')">Single-period P&amp;L</button>
+          <button class="btn btn-ghost" id="acctTabBalanceBtn" onclick="switchAcctView('balance')">Balance as of date</button>
         </div>
 
-        <div id="acctView-income">
+        <div id="acctView-pl"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctPlBody">Loading…</div></div></div>
+        <div id="acctView-cf" style="display:none"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctCfBody">Loading…</div></div></div>
+        <div id="acctView-bs" style="display:none"><div class="card" style="border-top:3px solid #f6ca14"><div class="card-body" id="acctBsBody">Loading…</div></div></div>
+
+        <div id="acctView-income" style="display:none">
           <div class="card" style="margin-bottom:16px"><div class="card-body" style="display:flex;gap:12px;align-items:flex-end">
             <div class="field" style="margin:0"><label>From</label><input type="date" id="isFrom" onchange="renderIncomeStatement()"></div>
             <div class="field" style="margin:0"><label>To</label><input type="date" id="isTo" onchange="renderIncomeStatement()"></div>
@@ -3654,10 +3716,12 @@ async function loadLedger() {
   renderLedgerRows();
   renderIncomeStatement();
   renderBalanceSheet();
+  initAcctPeriod();
+  renderAcctAll();
 }
 
 function switchAcctView(view) {
-  ['income','balance','journal'].forEach(v => {
+  ['pl','cf','bs','income','balance','journal'].forEach(v => {
     document.getElementById('acctView-' + v).style.display = v === view ? 'block' : 'none';
     document.getElementById('acctTab' + v.charAt(0).toUpperCase() + v.slice(1) + 'Btn').className = v === view ? 'btn btn-secondary' : 'btn btn-ghost';
   });
@@ -3799,6 +3863,352 @@ async function deleteJournalEntry(id) {
   const { error } = await sb.from('accounting_entries').delete().eq('id', id);
   if (error) { alert('Delete failed: ' + error.message); return; }
   await loadLedger();
+}
+
+
+/* ============ ACCOUNTING: big numbers + monthly statements ============ */
+/* Two bases:
+   - 'recon'  : snapshot reconciled line-by-line to the DBS account, May-Nov 2026 (platform fees from Shopee/Lazada reports).
+   - 'ledger' : live from accounting_entries, every month, no bank reconciliation.
+   RECON below is static. Update it (or move it to a table) after each month-end reconciliation. */
+const RECON = {"months":["2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],"N":{"2026-05":{"open":0.0,"close":6709.58,"cust":7558.0,"shopee_pay":0,"cap":5001.0,"loan_in":5000.0,"ming":10839.42,"rep":0,"jcogs":0,"bankfee":10.0,"sh_sales":121.0,"lz_sales":0,"rev":7679.0,"cogs":0,"pur":944.3,"opex":135.5,"platfees":10.98,"gp":7679.0,"exp":156.48,"np":7522.52},"2026-06":{"open":6709.58,"close":7677.08,"cust":4642.5,"shopee_pay":0,"cap":0,"loan_in":0,"ming":3665.0,"rep":0,"jcogs":0,"bankfee":10.0,"sh_sales":366.0,"lz_sales":23.0,"rev":5031.5,"cogs":319.04,"pur":2473.38,"opex":211.31,"platfees":39.06,"gp":4712.46,"exp":260.37,"np":4452.09},"2026-07":{"open":7677.08,"close":6396.84,"cust":9652.85,"shopee_pay":816.17,"cap":0,"loan_in":0,"ming":11339.26,"rep":400.0,"jcogs":0,"bankfee":10.0,"sh_sales":705.0,"lz_sales":168.0,"rev":10525.85,"cogs":2461.4,"pur":2854.44,"opex":0,"platfees":81.26,"gp":8064.45,"exp":91.26,"np":7973.19},"2026-08":{"open":6396.84,"close":6090.99,"cust":12324.9,"shopee_pay":890.85,"cap":0,"loan_in":0,"ming":13283.6,"rep":0,"jcogs":228.0,"bankfee":10.0,"sh_sales":745.42,"lz_sales":384.0,"rev":13454.32,"cogs":1930.8,"pur":1366.91,"opex":0,"platfees":142.8,"gp":11295.52,"exp":152.8,"np":11142.72},"2026-09":{"open":6090.99,"close":8297.46,"cust":4272.0,"shopee_pay":0,"cap":0,"loan_in":0,"ming":1777.53,"rep":200.0,"jcogs":50.0,"bankfee":38.0,"sh_sales":323.0,"lz_sales":753.0,"rev":5348.0,"cogs":1666.22,"pur":3131.84,"opex":0,"platfees":219.44,"gp":3631.78,"exp":257.44,"np":3374.34},"2026-10":{"open":8297.46,"close":7382.73,"cust":2214.9,"shopee_pay":956.49,"cap":0,"loan_in":0,"ming":3848.12,"rep":200.0,"jcogs":0,"bankfee":38.0,"sh_sales":998.96,"lz_sales":763.0,"rev":3976.86,"cogs":1501.97,"pur":758.26,"opex":0,"platfees":373.94,"gp":2474.89,"exp":411.94,"np":2062.95},"2026-11":{"open":7382.73,"close":7311.13,"cust":9429.4,"shopee_pay":0,"cap":0,"loan_in":0,"ming":9263.0,"rep":200.0,"jcogs":0,"bankfee":38.0,"sh_sales":145.0,"lz_sales":375.0,"rev":9949.4,"cogs":1595.05,"pur":1328.75,"opex":0,"platfees":103.5,"gp":8354.35,"exp":141.5,"np":8212.85}},"BS":{"2026-05":{"cash":6709.58,"wallet":110.02,"laz":0,"inv":944.3,"assets":7763.9,"loan":5000,"cap":5001.0,"ret":7522.52,"draw":9759.62,"le":7763.9,"chk":0.0},"2026-06":{"cash":7677.08,"wallet":440.01,"laz":19.95,"inv":3098.64,"assets":11235.68,"loan":5000,"cap":5001.0,"ret":11974.61,"draw":10739.93,"le":11235.68,"chk":0.0},"2026-07":{"cash":6396.84,"wallet":281.65,"laz":153.88,"inv":3491.68,"assets":10324.05,"loan":4600.0,"cap":5001.0,"ret":19947.8,"draw":19224.75,"le":10324.05,"chk":0.0},"2026-08":{"cash":6090.99,"wallet":63.14,"laz":468.16,"inv":2927.79,"assets":9550.08,"loan":4600.0,"cap":5001.0,"ret":31090.52,"draw":31141.44,"le":9550.08,"chk":0.0},"2026-09":{"cash":8297.46,"wallet":311.39,"laz":1076.47,"inv":4393.41,"assets":14078.73,"loan":4400.0,"cap":5001.0,"ret":34464.86,"draw":29787.13,"le":14078.73,"chk":0.0},"2026-10":{"cash":7382.73,"wallet":136.78,"laz":1682.61,"inv":3649.7,"assets":12851.82,"loan":4200.0,"cap":5001.0,"ret":36527.81,"draw":32876.99,"le":12851.82,"chk":0.0},"2026-11":{"cash":7311.13,"wallet":244.01,"laz":1991.88,"inv":3383.4,"assets":12930.42,"loan":4000.0,"cap":5001.0,"ret":44740.66,"draw":40811.24,"le":12930.42,"chk":0.0}}};
+const ACCT = { basis: 'recon', from: '', to: '', init: false };
+const MON_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const RECON_NOTE = 'Reconciled to the DBS account to 30 Nov 2026. Bike-build parts paid through Ming are not costed yet, so profit is overstated by that amount.';
+const LEDGER_NOTE = 'Live from the bnbhq ledger, not reconciled to the bank. Unpaid or unrecorded items will be missing.';
+
+function monLabel(ym) { const [y, m] = ym.split('-'); return MON_NAMES[+m - 1] + ' ' + y.slice(2); }
+function monLong(ym) { const [y, m] = ym.split('-'); return MON_NAMES[+m - 1] + ' ' + y; }
+function monEnd(ym) { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
+function fmtN(v) {
+  const n = Math.round((Number(v) || 0) * 100) / 100;
+  if (n === 0) return '–';
+  const s = Math.abs(n).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return n < 0 ? '(' + s + ')' : s;
+}
+function fmtBig(v) {
+  const n = Number(v) || 0;
+  return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-SG', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+/* ---------- monthly data builders ---------- */
+function reconMonthly() {
+  return RECON.months.map(ym => {
+    const N = RECON.N[ym], B = RECON.BS[ym];
+    return {
+      ym, basis: 'recon', N, B,
+      n: { rev: N.rev, cogs: N.cogs + N.jcogs, gp: N.gp, exp: N.exp, np: N.np, pur: N.pur, capin: N.cap + N.loan_in },
+      b: { liquid: B.cash + B.wallet + B.laz, stock: B.inv, assets: B.assets, loan: B.loan, draw: B.draw }
+    };
+  });
+}
+
+function ledgerMonthly() {
+  if (!LEDGER.length) return [];
+  const yms = LEDGER.map(e => String(e.entry_date).slice(0, 7)).sort();
+  const first = yms[0], last = yms[yms.length - 1];
+  const months = [];
+  let [y, m] = first.split('-').map(Number);
+  const [ly, lm] = last.split('-').map(Number);
+  while (y < ly || (y === ly && m <= lm)) { months.push(y + '-' + String(m).padStart(2, '0')); m++; if (m > 12) { m = 1; y++; } }
+  const net = (list, acct, side) => list.filter(e => e.account === acct).reduce((s, e) => s + (e.entry_type === side ? 1 : -1) * Number(e.amount), 0);
+  const byType = (list, type, side) => list.filter(e => e.account_type === type).reduce((s, e) => s + (e.entry_type === side ? 1 : -1) * Number(e.amount), 0);
+  return months.map(ym => {
+    const E = LEDGER.filter(e => String(e.entry_date).slice(0, 7) === ym);
+    const upto = LEDGER.filter(e => String(e.entry_date) <= monEnd(ym));
+    const rev = byType(E, 'revenue', 'credit');
+    const revSvc = net(E, 'Workshop / Service Revenue', 'credit');
+    const cogs = net(E, 'Cost of Goods Sold', 'debit');
+    const platfees = net(E, 'Platform Fees & Deductions', 'debit');
+    const expAll = byType(E, 'expense', 'debit');
+    const opex = expAll - cogs - platfees;
+    const gp = rev - cogs, np = gp - platfees - opex;
+    const cashIn = E.filter(e => e.account === 'Cash' && e.entry_type === 'debit').reduce((s, e) => s + Number(e.amount), 0);
+    const cashOut = E.filter(e => e.account === 'Cash' && e.entry_type === 'credit').reduce((s, e) => s + Number(e.amount), 0);
+    const cashClose = net(upto, 'Cash', 'debit');
+    const cashOpen = cashClose - cashIn + cashOut;
+    const ar = net(upto, 'Accounts Receivable', 'debit');
+    const inv = net(upto, 'Inventory', 'debit');
+    const assets = byType(upto, 'asset', 'debit');
+    const liab = byType(upto, 'liability', 'credit');
+    const cap = byType(upto, 'equity', 'credit');
+    const ret = byType(upto, 'revenue', 'credit') - byType(upto, 'expense', 'debit');
+    const stockBought = E.filter(e => e.account === 'Inventory' && e.entry_type === 'debit').reduce((s, e) => s + Number(e.amount), 0);
+    return {
+      ym, basis: 'ledger',
+      L: { rev, revSvc, revSales: rev - revSvc, cogs, platfees, opex, gp, np, cashIn, cashOut, cashOpen, cashClose, ar, inv, assets, liab, cap, ret, le: liab + cap + ret, chk: assets - (liab + cap + ret) },
+      n: { rev, cogs, gp, exp: platfees + opex, np, pur: stockBought, capin: cap },
+      b: { liquid: cashClose, stock: inv, assets, loan: liab, draw: 0 }
+    };
+  });
+}
+
+function acctMonthly() { return ACCT.basis === 'recon' ? reconMonthly() : ledgerMonthly(); }
+function inAcctPeriod(ym) {
+  const from = ACCT.from || '0000-00-00', to = ACCT.to || '9999-99-99';
+  return monEnd(ym) >= from && (ym + '-01') <= to;
+}
+
+/* ---------- statement definitions: rows of {label, vals[], total?, rem, kind} ---------- */
+function stmtRows(kind, ms) {
+  const rows = [];
+  const add = (label, fn, rem, o = {}) => {
+    const vals = ms.map(fn);
+    rows.push({ label, vals, total: o.noTotal ? null : vals.reduce((a, b) => a + b, 0), rem: rem || '', kind: o.kind || '' });
+  };
+  const head = label => rows.push({ label, head: true });
+  const rec = ms.length && ms[0].basis === 'recon';
+  if (kind === 'pl') {
+    head('Revenue');
+    if (rec) {
+      add('Customer sales', m => m.N.cust, 'Bank receipts incl. money Ming passed back');
+      add('Shopee sales', m => m.N.sh_sales, 'After refunds');
+      add('Lazada sales', m => m.N.lz_sales, 'Paid to Jon, counted here');
+      add('Total revenue', m => m.N.rev, '', { kind: 'b' });
+      head('Cost of goods');
+      add('Stock sold', m => -m.N.cogs, 'From bnbhq. Jun has a 286.50 estimate');
+      add('Stock Jon bought', m => -m.N.jcogs, 'To confirm');
+      add('Gross profit', m => m.N.gp, '', { kind: 'b' });
+      head('Expenses');
+      add('Platform fees', m => -m.N.platfees, 'Shopee + Lazada reports');
+      add('Bank fees', m => -m.N.bankfee, 'DBS, Carousell');
+      add('Tools and other', m => -m.N.opex, 'From bnbhq');
+    } else {
+      add('Workshop and service', m => m.L.revSvc, 'Invoices');
+      add('Shop and platform sales', m => m.L.revSales, '');
+      add('Total revenue', m => m.L.rev, '', { kind: 'b' });
+      head('Cost of goods');
+      add('Stock sold', m => -m.L.cogs, '');
+      add('Gross profit', m => m.L.gp, '', { kind: 'b' });
+      head('Expenses');
+      add('Platform fees', m => -m.L.platfees, '');
+      add('Tools and other', m => -m.L.opex, '');
+    }
+    add('Net profit', m => m.n.np, 'Before paying owners', { kind: 'big' });
+  } else if (kind === 'cf') {
+    if (rec) {
+      add('Opening cash (DBS)', m => m.N.open, '', { kind: 'b', noTotal: true });
+      head('Operating');
+      add('Customer receipts', m => m.N.cust, '');
+      add('Shopee payouts', m => m.N.shopee_pay, 'Wallet withdrawals');
+      add('Paid to Ming', m => -m.N.ming, 'Costs and drawings, not split');
+      add('Fees', m => -m.N.bankfee, '');
+      add('Stock Jon bought', m => -m.N.jcogs, 'To confirm');
+      add('Cash from operations', m => m.N.cust + m.N.shopee_pay - m.N.ming - m.N.bankfee - m.N.jcogs, '', { kind: 'b' });
+      head('Financing');
+      add('Capital from Ming', m => m.N.cap, '');
+      add('Loan from Jon', m => m.N.loan_in, 'Repayable');
+      add('Loan repaid to Jon', m => -m.N.rep, '5 x 200');
+      add('Cash from financing', m => m.N.cap + m.N.loan_in - m.N.rep, '', { kind: 'b' });
+      add('Closing cash (DBS)', m => m.N.close, 'Ties to bank', { kind: 'big', noTotal: true });
+    } else {
+      add('Opening cash', m => m.L.cashOpen, '', { kind: 'b', noTotal: true });
+      add('Cash in', m => m.L.cashIn, 'Payments received');
+      add('Cash out', m => -m.L.cashOut, 'Purchases and expenses');
+      add('Net cash movement', m => m.L.cashIn - m.L.cashOut, '', { kind: 'b' });
+      add('Closing cash', m => m.L.cashClose, 'Ledger Cash account', { kind: 'big', noTotal: true });
+    }
+  } else if (kind === 'bs') {
+    const o = { noTotal: true };
+    if (rec) {
+      head('What the business has');
+      add('Cash in DBS', m => m.B.cash, '', o);
+      add('Shopee wallet', m => m.B.wallet, 'Not withdrawn yet', o);
+      add('Lazada money', m => m.B.laz, 'Held by Jon', o);
+      add('Stock', m => m.B.inv, 'Bought less sold, per bnbhq', o);
+      add('Total assets', m => m.B.assets, '', { ...o, kind: 'b' });
+      head('What it owes and who owns it');
+      add('Owed to Jon', m => m.B.loan, 'Loan balance', o);
+      add('Ming capital', m => m.B.cap, '', o);
+      add('Profit to date', m => m.B.ret, 'Cumulative', o);
+      add('Paid to Ming, unallocated', m => -m.B.draw, 'Treated as drawings for now', o);
+      add('Total owed and owned', m => m.B.le, '', { ...o, kind: 'big' });
+      add('Check (should be 0)', m => m.B.chk, '', o);
+    } else {
+      head('What the business has');
+      add('Cash', m => m.L.cashClose, '', o);
+      add('Money owed by customers', m => m.L.ar, 'Unpaid invoices', o);
+      add('Stock', m => m.L.inv, '', o);
+      add('Total assets', m => m.L.assets, '', { ...o, kind: 'b' });
+      head('What it owes and who owns it');
+      add('Owed (liabilities)', m => m.L.liab, '', o);
+      add('Capital', m => m.L.cap, '', o);
+      add('Profit to date', m => m.L.ret, 'Cumulative', o);
+      add('Total owed and owned', m => m.L.le, '', { ...o, kind: 'big' });
+      add('Difference', m => m.L.chk, 'Opening capital not recorded', o);
+    }
+  }
+  return rows;
+}
+
+/* ---------- rendering ---------- */
+function stmtTableHtml(rows, ms, opts = {}) {
+  const showTotal = rows.some(r => r.total !== null && r.total !== undefined && !r.head) && opts.total !== false;
+  const hdr = `<tr><th class="ms-lab"></th>${ms.map(m => `<th>${monLabel(m.ym)}</th>`).join('')}${showTotal ? '<th>Total</th>' : ''}<th class="ms-rem">Remarks</th></tr>`;
+  const body = rows.map(r => {
+    if (r.head) return `<tr class="ms-head"><td colspan="${ms.length + (showTotal ? 3 : 2)}">${escapeHtml(r.label)}</td></tr>`;
+    const cls = r.kind ? ' ms-' + r.kind : '';
+    return `<tr class="${cls.trim()}"><td class="ms-lab">${escapeHtml(r.label)}</td>${r.vals.map(v => `<td class="${v < 0 ? 'neg' : ''}">${fmtN(v)}</td>`).join('')}${showTotal ? `<td class="ms-tot">${r.total === null ? '' : fmtN(r.total)}</td>` : ''}<td class="ms-rem">${escapeHtml(r.rem)}</td></tr>`;
+  }).join('');
+  return `<table class="ms-table"><thead>${hdr}</thead><tbody>${body}</tbody></table>`;
+}
+
+function acctNoteHtml() {
+  return `<div class="ms-note">${escapeHtml(ACCT.basis === 'recon' ? RECON_NOTE : LEDGER_NOTE)}</div>`;
+}
+
+function renderStatements() {
+  const all = acctMonthly();
+  const ms = all.filter(m => inAcctPeriod(m.ym));
+  [['pl', 'acctPlBody'], ['cf', 'acctCfBody'], ['bs', 'acctBsBody']].forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!ms.length) { el.innerHTML = '<div class="ms-empty">No ' + (ACCT.basis === 'recon' ? 'reconciled' : 'ledger') + ' months in this period.' + (ACCT.basis === 'recon' ? ' Switch to “Live ledger” to see newer months.' : '') + '</div>'; return; }
+    el.innerHTML = acctNoteHtml() + '<div class="ms-scroll">' + stmtTableHtml(stmtRows(k, ms), ms) + '</div>';
+  });
+}
+
+function bigCard(label, value, sub, cls = '') {
+  return `<div class="bn-card ${cls}"><div class="bn-lbl">${label}</div><div class="bn-val">${value}</div><div class="bn-sub">${sub || '&nbsp;'}</div></div>`;
+}
+
+function renderBigNumbers() {
+  const el = document.getElementById('acctBigNums');
+  if (!el) return;
+  const all = acctMonthly();
+  const per = all.filter(m => inAcctPeriod(m.ym));
+  const sum = (arr, f) => arr.reduce((s, m) => s + f(m), 0);
+  const lastIn = arr => arr.length ? arr[arr.length - 1] : null;
+  const pEnd = lastIn(per) || null;       // balances at end of selected period
+  const aEnd = lastIn(all) || null;       // balances today
+  const label = !per.length ? 'No months in period' : per.length === 1 ? monLong(per[0].ym) : monLong(per[0].ym) + ' to ' + monLong(per[per.length - 1].ym);
+  const pRev = sum(per, m => m.n.rev), pNp = sum(per, m => m.n.np);
+  const margin = pRev ? Math.round(1000 * pNp / pRev) / 10 : 0;
+  const aNp = sum(all, m => m.n.np), aRev = sum(all, m => m.n.rev);
+  const capIn = sum(all, m => m.n.capin), stockAll = sum(all, m => m.n.pur);
+  const warn = ACCT.basis === 'recon' && aEnd && aEnd.b.draw > 0
+    ? `Overstated until ${money(aEnd.b.draw)} paid to Ming is allocated to costs` : (ACCT.basis === 'recon' ? '' : 'Live ledger, not bank-reconciled');
+  el.innerHTML = `
+    <div class="bn-section">Selected period · ${escapeHtml(label)}</div>
+    <div class="bn-grid">
+      ${bigCard('Net profit', fmtBig(pNp), warn, 'bn-hero')}
+      ${bigCard('Revenue', fmtBig(pRev), 'Sales in period')}
+      ${bigCard('Gross profit', fmtBig(sum(per, m => m.n.gp)), 'After cost of goods')}
+      ${bigCard('Profit margin', margin + '%', 'Net profit ÷ revenue')}
+      ${bigCard('Cost of goods', fmtBig(sum(per, m => m.n.cogs)), 'Stock sold')}
+      ${bigCard('Running costs', fmtBig(sum(per, m => m.n.exp)), 'Fees, tools, other')}
+      ${bigCard('Stock bought', fmtBig(sum(per, m => m.n.pur)), 'Purchases in period')}
+      ${bigCard('Cash and platform money', pEnd ? fmtBig(pEnd.b.liquid) : '–', 'At end of period')}
+    </div>
+    <div class="bn-section" style="margin-top:18px">Since the start · ${all.length ? monLong(all[0].ym) + ' to ' + monLong(all[all.length - 1].ym) : '–'}</div>
+    <div class="bn-grid">
+      ${bigCard('Total net profit', fmtBig(aNp), warn, 'bn-hero')}
+      ${bigCard('Total revenue', fmtBig(aRev), 'All sales')}
+      ${bigCard('Put in upfront', fmtBig(capIn), ACCT.basis === 'recon' ? 'Ming capital + Jon loan' : 'Capital in ledger')}
+      ${bigCard('Total stock bought', fmtBig(stockAll), 'All purchases')}
+      ${bigCard('Stock on hand', aEnd ? fmtBig(aEnd.b.stock) : '–', 'Bought less sold')}
+      ${bigCard('Total assets', aEnd ? fmtBig(aEnd.b.assets) : '–', 'Cash, platforms, stock')}
+      ${bigCard('Owed to Jon', aEnd ? fmtBig(aEnd.b.loan) : '–', ACCT.basis === 'recon' ? 'Loan balance' : 'Liabilities')}
+      ${bigCard('Paid to Ming, unallocated', aEnd ? fmtBig(aEnd.b.draw) : '–', ACCT.basis === 'recon' ? 'Not yet split into costs' : 'Not tracked in ledger')}
+    </div>
+    <div class="ms-note" style="margin-top:12px">${escapeHtml(ACCT.basis === 'recon' ? RECON_NOTE : LEDGER_NOTE)}</div>`;
+}
+
+function renderAcctAll() {
+  const sel = document.getElementById('acctBasis');
+  if (sel && sel.value !== ACCT.basis) sel.value = ACCT.basis;
+  const f = document.getElementById('acctFrom'), t = document.getElementById('acctTo');
+  if (f) f.value = ACCT.from || '';
+  if (t) t.value = ACCT.to || '';
+  renderBigNumbers();
+  renderStatements();
+}
+
+function setAcctPeriod(kind) {
+  const now = new Date(todaySG() + 'T00:00:00');
+  const ymd = d => d.toISOString().slice(0, 10);
+  const mk = (y, m, d) => ymd(new Date(Date.UTC(y, m, d)));
+  if (kind === 'thisMonth') { ACCT.from = mk(now.getFullYear(), now.getMonth(), 1); ACCT.to = mk(now.getFullYear(), now.getMonth() + 1, 0); }
+  else if (kind === 'lastMonth') { ACCT.from = mk(now.getFullYear(), now.getMonth() - 1, 1); ACCT.to = mk(now.getFullYear(), now.getMonth(), 0); }
+  else if (kind === 'thisYear') { ACCT.from = mk(now.getFullYear(), 0, 1); ACCT.to = mk(now.getFullYear(), 11, 31); }
+  else if (kind === 'latest') {
+    const all = acctMonthly();
+    if (all.length) { const ym = all[all.length - 1].ym; ACCT.from = ym + '-01'; ACCT.to = monEnd(ym); }
+  } else { ACCT.from = ''; ACCT.to = ''; }
+  renderAcctAll();
+}
+function onAcctPeriodInput() {
+  ACCT.from = document.getElementById('acctFrom').value || '';
+  ACCT.to = document.getElementById('acctTo').value || '';
+  renderAcctAll();
+}
+function onAcctBasisChange() {
+  ACCT.basis = document.getElementById('acctBasis').value;
+  setAcctPeriod('latest');
+}
+function initAcctPeriod() {
+  if (ACCT.init) return;
+  ACCT.init = true;
+  setAcctPeriod('latest');
+}
+
+/* ---------- PDF pack (same look as invoices: logo, black/white, yellow footer) ---------- */
+function acctPdfPages() {
+  const all = acctMonthly();
+  const ms = all.filter(m => inAcctPeriod(m.ym));
+  const rangeLbl = ms.length ? (ms.length === 1 ? monLong(ms[0].ym) : monLong(ms[0].ym) + ' to ' + monLong(ms[ms.length - 1].ym)) : '';
+  const header = `<div class="inv-header"><img class="svc-logo" src="${BNB_LOGO_DATA_URI}" alt="Bike&amp;Butter">
+      <div class="inv-company"><div class="inv-company-name">Bike&amp;Butter</div><div class="inv-company-uen">UEN: 53521776E</div></div></div>`;
+  const footer = `<div class="svc-footer">Bike&amp;Butter — UEN 53521776E — Internal management accounts, not audited</div>`;
+  const note = ACCT.basis === 'recon' ? RECON_NOTE : LEDGER_NOTE;
+  const page = (title, inner) => `<div class="inv-page"><div class="inv-body" style="padding:30px 26px 0">${header}
+      <div class="inv-title" style="font-size:24px;margin:16px 0 4px">${title}</div>
+      <div style="text-align:center;font-size:11px;color:#777;margin-bottom:14px">${escapeHtml(rangeLbl)}</div>
+      ${inner}<div class="ms-note" style="margin-top:14px">${escapeHtml(note)}</div></div>${footer}</div>`;
+  const pages = [];
+  // big numbers page
+  const per = ms, sum = (f) => per.reduce((s, m) => s + f(m), 0);
+  const aEnd = all.length ? all[all.length - 1] : null, pEnd = per.length ? per[per.length - 1] : null;
+  const cells = [
+    ['Net profit', sum(m => m.n.np)], ['Revenue', sum(m => m.n.rev)], ['Gross profit', sum(m => m.n.gp)], ['Cost of goods', sum(m => m.n.cogs)],
+    ['Running costs', sum(m => m.n.exp)], ['Stock bought', sum(m => m.n.pur)], ['Cash and platform money', pEnd ? pEnd.b.liquid : 0], ['Total assets', pEnd ? pEnd.b.assets : 0],
+    ['Owed to Jon', pEnd ? pEnd.b.loan : 0], ['Put in upfront', all.reduce((s, m) => s + m.n.capin, 0)]
+  ];
+  pages.push(page('KEY NUMBERS', `<div class="pdf-big">${cells.map(([l, v]) => `<div class="pdf-bn"><div class="l">${l}</div><div class="v">${fmtBig(v)}</div></div>`).join('')}</div>`));
+  // statements, 6 months per page
+  const chunk = 6;
+  [['pl', 'PROFIT AND LOSS'], ['cf', 'CASH FLOW'], ['bs', 'BALANCE SHEET']].forEach(([k, title]) => {
+    for (let i = 0; i < Math.max(ms.length, 1); i += chunk) {
+      const part = ms.slice(i, i + chunk);
+      if (!part.length) continue;
+      const rows = stmtRows(k, part);
+      // Totals only make sense across the full period, so show them on the last chunk using full-period sums
+      const full = stmtRows(k, ms);
+      rows.forEach((r, idx) => { if (!r.head) r.total = full[idx].total; });
+      const isLast = i + chunk >= ms.length;
+      pages.push(page(title + (ms.length > chunk ? ` (${Math.floor(i / chunk) + 1}/${Math.ceil(ms.length / chunk)})` : ''), `<div class="pdf-ms">${stmtTableHtml(rows, part, { total: isLast })}</div>`));
+    }
+  });
+  return pages.join('');
+}
+
+async function downloadAcctPdf() {
+  const all = acctMonthly();
+  if (!all.filter(m => inAcctPeriod(m.ym)).length) { alert('No months in this period to export.'); return; }
+  const container = makeOffscreenContainer();
+  try {
+    container.innerHTML = acctPdfPages();
+    await new Promise(r => setTimeout(r, 80));
+    const pageEls = Array.from(container.querySelectorAll('.inv-page'));
+    const per = all.filter(m => inAcctPeriod(m.ym));
+    const tag = per.length === 1 ? per[0].ym : per[0].ym + ' to ' + per[per.length - 1].ym;
+    await downloadPdfFromPages(pageEls, 'Bike and Butter statements ' + tag + '.pdf');
+  } catch (e) {
+    console.error(e);
+    alert('PDF generation failed: ' + e.message);
+  } finally {
+    document.body.removeChild(container);
+  }
 }
 
 /* ============ PURCHASES (drives WAC + stock qty up) ============ */
