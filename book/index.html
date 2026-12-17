@@ -388,7 +388,7 @@ async function startWithPhone() {
   if (key.length < 8) { showError('Please enter your mobile number (8 digits) so we can reach you on WhatsApp.'); return; }
   const btn = document.getElementById('startBtn'); btn.disabled = true; btn.textContent = 'Checking…';
   try {
-    const { data, error } = await sb.from('public_customer_lookup').select('*').ilike('phone', `%${key}%`);
+    const { data, error } = await sb.rpc('booking_lookup', { p_phone: key });
     if (error) { showError('Something went wrong. Please try again.'); return; }
     if (data && data.length === 1) { await selectCustomer(data[0]); return; }
     if (data && data.length > 1) { renderCustomerMatches(data); goToStep('pick-customer'); return; }
@@ -404,10 +404,7 @@ async function doLookup() {
   if (!phoneRaw) { showError('Please enter your phone number.'); return; }
   const phone = phoneKey(phoneRaw);
 
-  const { data, error } = await sb
-    .from('public_customer_lookup')
-    .select('*')
-    .ilike('phone', `%${phone}%`);
+  const { data, error } = await sb.rpc('booking_lookup', { p_phone: phone });
 
   if (error) { showError('Something went wrong looking that up. Please try again.'); return; }
   if (!data || data.length === 0) {
@@ -430,7 +427,7 @@ function normalizePhone(p) {
 function renderCustomerMatches(list) {
   document.getElementById('customerMatches').innerHTML = list.map(c => `
     <div class="bike-option" onclick='selectCustomerById("${c.id}")'>
-      <div><div class="bike-name">${c.name}</div><div class="bike-meta">${c.phone}</div></div>
+      <div><div class="bike-name">${esc(c.name)}</div><div class="bike-meta">${esc(c.phone)}</div></div>
     </div>
   `).join('');
   window._customerMatchCache = list;
@@ -452,10 +449,7 @@ async function loadBikesForCustomer(customerId) {
   const el = document.getElementById('bikeList');
   el.innerHTML = `<div class="no-history">Loading your bikes…</div>`;
 
-  const { data, error } = await sb
-    .from('public_customer_bikes')
-    .select('*')
-    .eq('customer_id', customerId);
+  const { data, error } = await sb.rpc('booking_bikes', { p_customer_id: customerId });
 
   if (error) {
     console.error('loadBikesForCustomer error:', error);
@@ -479,8 +473,8 @@ function renderBikeList(bikes) {
     return `
     <div class="bike-option" onclick='openBikeDetail("${b.id}")'>
       <div>
-        <div class="bike-name">${b.brand || ''} ${b.model || ''}${b.serial_no ? `<span class="bike-serial">#${b.serial_no}</span>` : ''}</div>
-        <div class="bike-meta">${b.colour ? b.colour + ' · ' : ''}${b.last_service_date ? 'Last service ' + fmtDate(b.last_service_date) : 'No service history yet'}</div>
+        <div class="bike-name">${esc(b.brand)} ${esc(b.model)}${b.serial_no ? `<span class="bike-serial">#${esc(b.serial_no)}</span>` : ''}</div>
+        <div class="bike-meta">${b.colour ? esc(b.colour) + ' · ' : ''}${b.last_service_date ? 'Last service ' + fmtDate(b.last_service_date) : 'No service history yet'}</div>
         ${b.next_service_due ? `<div class="bike-meta" style="margin-top:2px">Next service due <strong class="due-${st.cls}">${fmtDate(b.next_service_due)}</strong></div>` : ''}
       </div>
       ${st.label ? `<div class="bike-badge ${st.cls}">${st.label}</div>` : ''}
@@ -514,17 +508,13 @@ async function openBikeDetail(bikeId) {
   currentBike = bike;
 
   document.getElementById('bikeDetailCard').innerHTML = `
-    <div class="bike-name" style="font-size:18px;margin-bottom:4px;">${bike.brand || ''} ${bike.model || ''}${bike.serial_no ? `<span class="bike-serial">#${bike.serial_no}</span>` : ''}</div>
-    <div class="bike-meta">${[bike.colour, bike.size ? 'Size ' + bike.size : null].filter(Boolean).join(' · ')}</div>
+    <div class="bike-name" style="font-size:18px;margin-bottom:4px;">${esc(bike.brand)} ${esc(bike.model)}${bike.serial_no ? `<span class="bike-serial">#${esc(bike.serial_no)}</span>` : ''}</div>
+    <div class="bike-meta">${esc([bike.colour, bike.size ? 'Size ' + bike.size : null].filter(Boolean).join(' · '))}</div>
     <div class="bike-meta" style="margin-top:6px;">${bike.last_service_date ? 'Last serviced ' + fmtDate(bike.last_service_date) : 'No service history yet'}</div>
     ${bike.next_service_due ? `<div class="bike-meta" style="margin-top:2px">Next service due <strong class="due-${dueStatus(bike.next_service_due).cls}">${fmtDate(bike.next_service_due)}</strong></div>` : ''}
   `;
 
-  const { data, error } = await sb
-    .from('public_bike_service_history')
-    .select('*')
-    .eq('bike_id', bikeId)
-    .order('start_time', { ascending: false });
+  const { data, error } = await sb.rpc('booking_history', { p_bike_id: bikeId });
 
   const histEl = document.getElementById('bikeHistory');
   if (error || !data || data.length === 0) {
@@ -580,24 +570,21 @@ function readBikeForm(prefix) {
   };
 }
 
+function addBike(customerId, bike) {
+  return sb.rpc('booking_add_bike', { p_customer_id: customerId, p_brand: bike.brand, p_model: bike.model, p_colour: bike.colour, p_size: bike.size, p_notes: bike.notes });
+}
+
 async function submitNewBike() {
   clearError();
   if (!currentCustomer) { showError('Please look up your account first.'); return; }
   const bike = readBikeForm('nbe');
   if (!bike.brand && !bike.model) { showError('Please enter at least a brand or model.'); return; }
 
-  const { data, error } = await sb.from('bikes').insert({
-    customer_id: currentCustomer.id,
-    brand: bike.brand || null,
-    model: bike.model || null,
-    colour: bike.colour || null,
-    size: bike.size || null,
-    notes: bike.notes || null
-  }).select().single();
+  const { data: bikeId, error } = await addBike(currentCustomer.id, bike);
 
   if (error) { showError('Could not save bike: ' + error.message); return; }
 
-  currentBike = { id: data.id, brand: data.brand, model: data.model, colour: data.colour, size: data.size };
+  currentBike = { id: bikeId, brand: bike.brand, model: bike.model, colour: bike.colour, size: bike.size };
   goToStep('service');
   loadServices();
 }
@@ -613,24 +600,15 @@ async function submitNewCustomer() {
   if (!name) { showError('Please enter your name.'); return; }
   if (phoneKey(phone).length < 8) { showError('Please enter a valid mobile number so we can reach you on WhatsApp.'); return; }
 
-  const { data: custData, error: custErr } = await sb.from('customers').insert({
-    name, phone: phoneStore(phone), email: email || null, address: address || null
-  }).select().single();
+  const { data: custId, error: custErr } = await sb.rpc('booking_register', { p_name: name, p_phone: phone, p_email: email, p_address: address });
 
   if (custErr) { showError('Could not save your details: ' + custErr.message); return; }
-  currentCustomer = { id: custData.id, name: custData.name, phone: custData.phone };
+  currentCustomer = { id: custId, name: name, phone: phoneStore(phone) };
 
   const bike = readBikeForm('nbn');
   if (bike.brand || bike.model) {
-    const { data: bikeData, error: bikeErr } = await sb.from('bikes').insert({
-      customer_id: currentCustomer.id,
-      brand: bike.brand || null,
-      model: bike.model || null,
-      colour: bike.colour || null,
-      size: bike.size || null,
-      notes: bike.notes || null
-    }).select().single();
-    if (!bikeErr) currentBike = bikeData;
+    const { data: bikeId, error: bikeErr } = await addBike(currentCustomer.id, bike);
+    if (!bikeErr) currentBike = { id: bikeId, ...bike };
   }
 
   goToStep('service');
