@@ -6223,7 +6223,7 @@ function renderTransport() {
     return `<tr>
       <td class="cell-muted">${new Date(x.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' })}<br>${new Date(x.created_at).toLocaleTimeString('en-SG', { hour: 'numeric', minute: '2-digit' })}</td>
       <td class="cell-strong">${escapeHtml(x.name)}<br><span class="cell-muted">${escapeHtml(x.mobile)}</span><br><span class="cell-muted">${escapeHtml(x.ref)}</span></td>
-      <td style="min-width:260px;font-size:12px">${trip}${x.remarks ? '<br><br>Remarks: ' + escapeHtml(x.remarks) : ''}</td>
+      <td style="min-width:260px;font-size:12px">${trip}${x.remarks ? '<br><br>Remarks: ' + escapeHtml(x.remarks) : ''}${trDriverHtml(x)}</td>
       <td class="cell-strong">S$${Number(x.total)}${Math.abs(check - x.total) > 0.01 ? '<br><span style="color:#b0392c;font-size:11px">Check: fare works out to S$' + check + '</span>' : ''}</td>
       <td><select class="qt-status" onchange="setTransportStatus('${x.id}', this.value)">${TR_STATUSES.map(([v, l]) => `<option value="${v}" ${x.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
       <td style="white-space:nowrap">
@@ -6232,6 +6232,31 @@ function renderTransport() {
         <button class="btn btn-ghost btn-sm" onclick="deleteTransport('${x.id}')">${ICON_TRASH}</button>
       </td></tr>`;
   }).join('');
+}
+let trEditing = {}; // jobs whose driver boxes are open
+function trDriver(x, i) { return (x.drivers || [])[i] || {}; }
+function trHasDriver(d) { return !!(d.name || d.phone || d.plate); }
+function trDriverHtml(x) {
+  const legs = x.legs || [], open = trEditing[x.id];
+  const label = i => legs.length > 1 ? (i ? 'Trip 2 driver' : 'Trip 1 driver') : 'Driver';
+  if (!open) {
+    const rows = legs.map((l, i) => { const d = trDriver(x, i); return trHasDriver(d) ? `<div><b>${label(i)}:</b> ${escapeHtml([d.name, d.phone, d.plate].filter(Boolean).join(' · '))}</div>` : ''; }).join('');
+    return `<div style="margin-top:10px">${rows}<button class="btn btn-ghost btn-sm" onclick="trEditDriver('${x.id}', true)">${rows ? 'Edit driver' : '+ Add driver details'}</button></div>`;
+  }
+  const box = (i, k, ph, mode) => `<input id="trd-${x.id}-${i}-${k}" value="${escapeHtml(trDriver(x, i)[k] || '')}" placeholder="${ph}" ${mode} style="width:100%;margin-top:4px;border:1px solid var(--border2);border-radius:6px;padding:7px 9px;font-size:13px">`;
+  return `<div style="margin-top:10px;max-width:260px">${legs.map((l, i) => `<div style="margin-bottom:8px"><b>${label(i)}</b>${box(i, 'name', 'Driver name', '')}${box(i, 'phone', 'Driver phone', 'inputmode="tel"')}${box(i, 'plate', 'Vehicle plate (optional)', '')}</div>`).join('')}
+    <button class="btn btn-primary btn-sm" onclick="trSaveDriver('${x.id}', this)">Save driver</button> <button class="btn btn-ghost btn-sm" onclick="trEditDriver('${x.id}', false)">Cancel</button></div>`;
+}
+function trEditDriver(id, on) { trEditing[id] = on; renderTransport(); }
+async function trSaveDriver(id, btn) {
+  const x = TRANSPORT.find(t => t.id === id);
+  if (!x) return;
+  const val = (i, k) => document.getElementById('trd-' + id + '-' + i + '-' + k).value.trim();
+  const drivers = (x.legs || []).map((l, i) => ({ name: val(i, 'name'), phone: val(i, 'phone'), plate: val(i, 'plate').toUpperCase() }));
+  btn.disabled = true;
+  const { error } = await sb.from('transport_bookings').update({ drivers }).eq('id', id);
+  if (error) { btn.disabled = false; toast('Driver details NOT saved. ' + error.message, true); return; }
+  x.drivers = drivers; trEditing[id] = false; renderTransport(); toast('Driver details saved.');
 }
 function driverMessage(x) {
   const legs = x.legs || [];
@@ -6257,9 +6282,12 @@ async function copyDriverMessage(id, btn) {
 }
 function transportConfirmText(x) {
   return 'Hi ' + x.name + ', your bike transportation booking ' + x.ref + ' is confirmed.\n\n' +
-    (x.legs || []).map(l => BNBTransport.legText(l)).join('\n\n') +
+    (x.legs || []).map((l, i) => {
+      const d = trDriver(x, i);
+      return BNBTransport.legText(l) + (trHasDriver(d) ? '\n' + [d.name && 'Driver: ' + d.name, d.phone && 'Driver contact: ' + d.phone, d.plate && 'Vehicle: ' + d.plate].filter(Boolean).join('\n') : '');
+    }).join('\n\n') +
     '\n\nTotal: S$' + Number(x.total) + ', by PayNow at pickup.\nPayNow UEN: 53521776E (Bike & Butter). Reference: ' + x.ref +
-    '\n\nWe will send you the driver details closer to the date of your trip.';
+    ((x.legs || []).every((l, i) => trHasDriver(trDriver(x, i))) ? '\n\nPlease check the details above and reply to confirm.' : '\n\nWe will send you the driver details closer to the date of your trip.');
 }
 async function setTransportStatus(id, status) {
   const { error } = await sb.from('transport_bookings').update({ status }).eq('id', id);
