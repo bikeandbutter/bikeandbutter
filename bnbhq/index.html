@@ -1886,8 +1886,9 @@ async function renderDashboard() {
 
   // This month's revenue split (Product vs Workshop/Service)
   const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
-  const monthEnd = new Date(now.getFullYear(), now.getMonth()+1, 0).toISOString().slice(0,10);
+  const thisMonth = todaySG().slice(0, 7);
+  const monthStart = thisMonth + '-01';
+  const monthEnd = monEnd(thisMonth);
   const { data: revEntries } = await sb.from('accounting_entries').select('account, amount')
     .eq('account_type', 'revenue').eq('entry_type', 'credit')
     .gte('entry_date', monthStart).lte('entry_date', monthEnd);
@@ -1909,8 +1910,8 @@ async function renderDashboard() {
   }).join('') : '<tr><td colspan="3" class="cell-muted">Nothing low on stock</td></tr>';
 
   // Upcoming services due (next 30 days)
-  const in30 = new Date(now.getTime() + 30*24*60*60*1000).toISOString().slice(0,10);
-  const today = now.toISOString().slice(0,10);
+  const today = todaySG();
+  const in30 = addDaysISO(today, 30);
   const { data: dueRecords } = await sb.from('service_records').select('next_service_due, bike_id, customer_id')
     .not('next_service_due', 'is', null).gte('next_service_due', today).lte('next_service_due', in30).order('next_service_due');
   const dueEl = document.getElementById('dashUpcomingServices');
@@ -3471,6 +3472,43 @@ async function saveBike() {
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function todaySG() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }); }   // YYYY-MM-DD in Singapore time (toISOString gives UTC, which is yesterday before 8am)
 function formatDate(d) { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' }); }
+// Small pop-up bottom right. Errors stay until closed.
+function toast(msg, isError) {
+  let box = document.getElementById('toastBox');
+  if (!box) { box = document.createElement('div'); box.id = 'toastBox'; box.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:10000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px))'; document.body.appendChild(box); }
+  const t = document.createElement('div');
+  t.setAttribute('role', isError ? 'alert' : 'status');
+  t.style.cssText = 'padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.45;white-space:pre-line;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);background:' + (isError ? '#b0392c' : '#3f7d52');
+  t.textContent = (isError ? '✕ ' : '✓ ') + msg + (isError ? '\n(tap to close)' : '');
+  t.onclick = () => t.remove();
+  box.appendChild(t);
+  if (!isError) setTimeout(() => t.remove(), 5000);
+}
+window.addEventListener('unhandledrejection', e => toast('Something went wrong: ' + ((e.reason && e.reason.message) || e.reason), true));
+// Run a database call and stop with a readable message if it fails.
+async function must(query, what) { const r = await query; if (r.error) throw new Error(what + ': ' + r.error.message); return r; }
+let SAVING = false;
+// Wraps a save: shows "Saving…", ignores repeat clicks, and reports failures.
+async function runSave(label, btn, work, partSaved) {
+  if (SAVING) return; SAVING = true;
+  const prev = btn ? btn.innerHTML : null;
+  if (btn) { btn.disabled = true; btn.innerHTML = 'Saving…'; }
+  try { return await work(); }
+  catch (e) {
+    console.error(e);
+    toast(label + ' not saved properly.\n' + e.message + (partSaved() ? '\nPart of it WAS saved. Check the list and stock before trying again.' : '\nNothing was saved. You can try again.'), true);
+  } finally { SAVING = false; if (btn) { btn.disabled = false; btn.innerHTML = prev; } }
+}
+// Stock text shown under a line: what is there now and what is left afterwards.
+function stockLine(v, change) {
+  if (!v) return '';
+  const now = Number(v.qty) || 0, after = now + change;
+  const low = after <= (Number(v.min_qty) || 0);
+  const colour = after < 0 || now <= 0 && change < 0 ? 'var(--red)' : (low && change < 0 ? '#c8901c' : 'var(--text3)');
+  const note = after < 0 ? ' (not enough stock)' : (change < 0 && after === 0 ? ' (last one)' : '');
+  return `<span style="color:${colour}">In stock: ${now}${change ? ' → ' + after + ' after this' : ''}${note}</span>`;
+}
+function lineQty(items, variantId) { return items.reduce((s, x) => s + (x.variant_id === variantId ? Number(x.qty) || 0 : 0), 0); }
 function money(n) { const v = Number(n)||0; return '$' + v.toLocaleString('en-SG', {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function shortId(id, prefix) { if (!id) return '—'; return prefix + '-' + id.replace(/-/g,'').slice(0,6).toUpperCase(); }
 const ICON_TRASH = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
@@ -3538,12 +3576,12 @@ function bikeCode(b) {
 async function applyStockMovement(variantId, qtyChange, reason, referenceType, referenceId, note) {
   const v = VARIANTS.find(x => x.id === variantId);
   const newQty = (Number(v?.qty) || 0) + qtyChange;
-  await sb.from('product_variants').update({ qty: newQty }).eq('id', variantId);
-  await sb.from('stock_movements').insert({
+  await must(sb.from('product_variants').update({ qty: newQty }).eq('id', variantId), 'Stock level');
+  await must(sb.from('stock_movements').insert({
     variant_id: variantId, qty_change: qtyChange, reason,
     reference_type: referenceType || null, reference_id: referenceId || null,
     note: note || null
-  });
+  }), 'Stock history');
   if (v) v.qty = newQty; // keep in-memory VARIANTS array in sync without a full reload
 }
 
@@ -3740,18 +3778,13 @@ function switchAcctView(view) {
   });
 }
 
-function setThisMonth() {
-  const now = new Date();
-  document.getElementById('isFrom').value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
-  document.getElementById('isTo').value = new Date(now.getFullYear(), now.getMonth()+1, 0).toISOString().slice(0,10);
+function setRange(ym) {
+  document.getElementById('isFrom').value = ym + '-01';
+  document.getElementById('isTo').value = monEnd(ym);
   renderIncomeStatement();
 }
-function setLastMonth() {
-  const now = new Date();
-  document.getElementById('isFrom').value = new Date(now.getFullYear(), now.getMonth()-1, 1).toISOString().slice(0,10);
-  document.getElementById('isTo').value = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().slice(0,10);
-  renderIncomeStatement();
-}
+function setThisMonth() { setRange(todaySG().slice(0, 7)); }
+function setLastMonth() { setRange(addDaysISO(todaySG().slice(0, 7) + '-01', -1).slice(0, 7)); }
 
 function sumAccounts(entries, accountType, entryTypeSign) {
   // entryTypeSign: for revenue/liability/equity, credit is +; for asset/expense, debit is +
@@ -4406,12 +4439,13 @@ function onVariantPickerInput(ctx, idx, text) {
   const overlay = getVariantPickerOverlay();
   if (!input) return;
   const q = (text || '').toLowerCase();
-  const matches = VARIANTS.filter(v => variantLabel(v).toLowerCase().includes(q)).slice(0, 50);
+  const words = q.split(/\s+/).filter(Boolean);
+  const matches = VARIANTS.filter(v => { const l = variantLabel(v).toLowerCase(); return words.every(w => l.includes(w)); }).slice(0, 50);
   const noLinkOption = ctx === 'invoice'
     ? `<div class="variant-picker-option" style="padding:8px 10px;font-size:12px;cursor:pointer;color:var(--text3)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''" onmousedown="pickVariant('${ctx}', ${idx}, '')">— No inventory link (e.g. mechanic-owned part) —</div>`
     : '';
   overlay.innerHTML = noLinkOption + (matches.length
-    ? matches.map(v => `<div class="variant-picker-option" style="padding:8px 10px;font-size:12px;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''" onmousedown="pickVariant('${ctx}', ${idx}, '${v.id}')">${escapeHtml(variantLabel(v))} <span style="color:var(--text3)">— WAC ${money(v.wac)}</span></div>`).join('')
+    ? matches.map(v => `<div class="variant-picker-option" style="padding:8px 10px;font-size:12px;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''" onmousedown="pickVariant('${ctx}', ${idx}, '${v.id}')">${escapeHtml(variantLabel(v))} — <span style="font-weight:700;color:${Number(v.qty)<=0 ? 'var(--red)' : 'var(--green)'}">${Number(v.qty)<=0 ? 'Out of stock' : v.qty + ' in stock'}</span> <span style="color:var(--text3)">· WAC ${money(v.wac)}</span></div>`).join('')
     : `<div style="padding:8px 10px;font-size:12px;color:var(--text3)">No matches</div>`);
   const r = input.getBoundingClientRect();
   overlay.style.left = r.left + 'px';
@@ -4445,12 +4479,34 @@ function renderPurchaseItems() {
       <input type="number" placeholder="Unit cost" value="${it.unit_cost}" oninput="updatePurchaseItemQuiet(${idx},'unit_cost',this.value)" style="width:90px;border:1px solid var(--border2);border-radius:6px;padding:7px 9px;font-size:12px">
       <div class="line-total" style="width:80px;text-align:right;font-size:12px;color:var(--text2)">${money((it.qty||0)*(it.unit_cost||0)*(currency==='SGD'?1:rate))}</div>
       <button class="btn btn-ghost btn-sm" onclick="removePurchaseItem(${idx})">${ICON_TRASH}</button>
-    </div>`).join('');
+    </div>
+    <div class="purchase-info" data-i="${idx}" style="font-size:11px;color:var(--text3);margin:-4px 0 10px"></div>`).join('');
   const shipping = parseFloat(document.getElementById('purchaseShipping').value) || 0;
   const misc = parseFloat(document.getElementById('purchaseMisc').value) || 0;
   const itemsTotal = currentPurchaseItems.reduce((s,it) => s + (it.qty||0)*(it.unit_cost||0)*(currency==='SGD'?1:rate), 0);
   document.getElementById('purchaseTotalSgd').textContent = money(itemsTotal + shipping + misc);
+  updatePurchaseInfo();
 }
+// Cost per unit in SGD with shipping and misc shared across lines by value (by quantity if all prices are 0).
+function landedUnitCosts(items, rate, extra) {
+  const goods = items.reduce((s, it) => s + (it.qty || 0) * (it.unit_cost || 0) * rate, 0);
+  const units = items.reduce((s, it) => s + (it.qty || 0), 0);
+  return items.map(it => { const base = (it.unit_cost || 0) * rate; return goods > 0 ? base * (1 + extra / goods) : (units > 0 ? extra / units : 0); });
+}
+function updatePurchaseInfo() {
+  const currency = document.getElementById('purchaseCurrency').value.trim().toUpperCase() || 'SGD';
+  const rate = currency === 'SGD' ? 1 : (parseFloat(document.getElementById('purchaseCnyRate').value) || 1);
+  const extra = (parseFloat(document.getElementById('purchaseShipping').value) || 0) + (parseFloat(document.getElementById('purchaseMisc').value) || 0);
+  const used = currentPurchaseItems.filter(it => it.variant_id && it.qty > 0);
+  const costs = landedUnitCosts(used, rate, extra);
+  const received = document.getElementById('purchaseStatus').value === 'received';
+  document.querySelectorAll('.purchase-info').forEach(el => {
+    const it = currentPurchaseItems[+el.dataset.i], v = it && VARIANTS.find(x => x.id === it.variant_id);
+    const k = used.indexOf(it);
+    el.innerHTML = v ? stockLine(v, received ? lineQty(currentPurchaseItems, v.id) : 0) + (k >= 0 && extra ? ' · cost each with shipping/misc ' + money(costs[k]) : '') : '';
+  });
+}
+document.addEventListener('change', e => { if (e.target.id === 'purchaseStatus') updatePurchaseInfo(); });
 // Full re-render — only needed when the variant itself changes (need to refresh the picker label).
 function updatePurchaseItem(idx, field, val) { currentPurchaseItems[idx][field] = field==='variant_id' ? val : parseFloat(val)||0; renderPurchaseItems(); }
 // Quiet update — used for qty/unit_cost keystrokes. Updates the line total
@@ -4465,6 +4521,7 @@ function updatePurchaseItemQuiet(idx, field, val) {
   const itemsTotal = currentPurchaseItems.reduce((s,it) => s + (it.qty||0)*(it.unit_cost||0)*(currency==='SGD'?1:rate), 0);
   document.getElementById('purchaseTotalSgd').textContent = money(itemsTotal + shipping + misc);
   const row = document.querySelector(`[data-purchase-idx="${idx}"] .line-total`);
+  updatePurchaseInfo();
   if (row) row.textContent = money((currentPurchaseItems[idx].qty||0)*(currentPurchaseItems[idx].unit_cost||0)*(currency==='SGD'?1:rate));
 }
 function addPurchaseItem() { currentPurchaseItems.push(blankPurchaseItem()); renderPurchaseItems(); }
@@ -4472,8 +4529,11 @@ function removePurchaseItem(idx) { currentPurchaseItems.splice(idx,1); if(!curre
 document.addEventListener('input', e => { if (['purchaseShipping','purchaseMisc','purchaseCurrency','purchaseCnyRate'].includes(e.target.id)) renderPurchaseItems(); });
 
 async function savePurchase() {
+  const btn = document.querySelector('#tab-purchase-editor .btn-primary');
+  let saved = false;
+  return runSave('Purchase', btn, async () => {
   const items = currentPurchaseItems.filter(it => it.variant_id && it.qty > 0);
-  if (!items.length) { alert('Add at least one item with a variant and quantity.'); return; }
+  if (!items.length) { toast('Add at least one item with a variant and quantity.', true); return; }
   const currency = document.getElementById('purchaseCurrency').value.trim().toUpperCase() || 'SGD';
   const rate = parseFloat(document.getElementById('purchaseCnyRate').value) || 1;
   const shipping = parseFloat(document.getElementById('purchaseShipping').value) || 0;
@@ -4488,22 +4548,25 @@ async function savePurchase() {
     status: document.getElementById('purchaseStatus').value,
     currency, shipping, misc, total_sgd: totalSgd, cny_rate: currency !== 'SGD' ? rate : null,
   }).select('id').single();
-  if (error) { alert('Save failed: ' + error.message); return; }
+  if (error) throw new Error(error.message);
+  saved = true;
 
-  for (const it of items) {
+  const landed = landedUnitCosts(items, currency==='SGD'?1:rate, shipping + misc);
+  for (const [n, it] of items.entries()) {
     const unitCostSgd = it.unit_cost * (currency==='SGD'?1:rate);
-    await sb.from('purchase_items').insert({
+    await must(sb.from('purchase_items').insert({
       purchase_id: purchase.id, variant_id: it.variant_id, qty: it.qty,
       unit_cost: it.unit_cost, currency, line_sgd: it.qty * unitCostSgd
-    });
+    }), 'Purchase item');
     // Recompute WAC: (existing qty*existing wac + new qty*new cost) / (existing qty + new qty)
     if (document.getElementById('purchaseStatus').value === 'received') {
       const v = VARIANTS.find(x => x.id === it.variant_id);
       const oldQty = Number(v?.qty) || 0;
       const oldWac = Number(v?.wac) || 0;
       const newQty = oldQty + it.qty;
-      const newWac = newQty > 0 ? ((oldQty*oldWac) + (it.qty*unitCostSgd)) / newQty : unitCostSgd;
-      await sb.from('product_variants').update({ wac: newWac, cost: unitCostSgd }).eq('id', it.variant_id);
+      const newWac = newQty > 0 ? ((oldQty*oldWac) + (it.qty*landed[n])) / newQty : landed[n];
+      await must(sb.from('product_variants').update({ wac: newWac, cost: landed[n] }).eq('id', it.variant_id), 'Item cost');
+      if (v) v.wac = newWac;
       await applyStockMovement(it.variant_id, it.qty, 'purchase', 'purchase', purchase.id);
     }
   }
@@ -4512,13 +4575,16 @@ async function savePurchase() {
   if (document.getElementById('purchaseStatus').value === 'received') {
     const pDate = document.getElementById('purchaseDate').value || todaySG();
     const memo = (document.getElementById('purchasePlatform').value.trim() || 'Purchase') + (document.getElementById('purchaseRef').value.trim() ? ' — ' + document.getElementById('purchaseRef').value.trim() : '');
-    await sb.from('accounting_entries').insert([
+    await must(sb.from('accounting_entries').insert([
       { entry_date: pDate, account: 'Inventory', account_type: 'asset', entry_type: 'debit', amount: totalSgd, category: 'Purchases', source_type: 'purchase', source_id: purchase.id, memo },
       { entry_date: pDate, account: 'Cash', account_type: 'asset', entry_type: 'credit', amount: totalSgd, category: 'Purchases', source_type: 'purchase', source_id: purchase.id, memo },
-    ]);
+    ]), 'Accounting entry');
   }
-  alert('Purchase saved and stock updated.');
+  toast('Purchase saved and stock updated.');
+  currentPurchaseItems = [];
+  document.getElementById('purchasePlatform').value = ''; document.getElementById('purchaseRef').value = '';
   switchTab('purchases');
+  }, () => saved);
 }
 
 /* ============ SALES (deducts stock; separate from walk-in Invoices) ============ */
@@ -4617,8 +4683,8 @@ function blankSaleItem() { return { id: saleItemSeq++, variant_id: '', qty: 1, u
 // non-default qty/price, or any header field has been touched.
 function saleDraftInProgress() {
   if (currentSaleItems.some(it => it.variant_id || it.qty !== 1 || it.unit_price !== 0)) return true;
-  const src = document.getElementById('saleSource');
-  return !!(src && (src.value || document.getElementById('saleRef').value || document.getElementById('saleCustomer').value));
+  // Source is not checked: the dropdown always has a value, which made a blank form look like a draft.
+  return !!(currentSaleItems.length && (document.getElementById('saleRef').value || document.getElementById('saleCustomer').value));
 }
 
 function openSaleEditor(forceNew) {
@@ -4654,8 +4720,7 @@ function renderSaleItems() {
   const el = document.getElementById('saleItemsList');
   el.innerHTML = currentSaleItems.map((it, idx) => {
     const v = VARIANTS.find(x => x.id === it.variant_id);
-    const stockWarn = v && it.qty > v.qty ? `<div style="font-size:11px;color:var(--red);margin-top:3px">Only ${v.qty} in stock</div>` : '';
-    const wacTag = v ? `<div style="font-size:11px;color:var(--text3);margin-top:3px">WAC ${money(v.wac)}</div>` : '';
+    const info = `<div style="font-size:11px;color:var(--text3);margin-top:3px"><span class="sale-stock" data-v="${it.variant_id}">${v ? stockLine(v, -lineQty(currentSaleItems, v.id)) : ''}</span>${v ? ' · WAC ' + money(v.wac) : ''}</div>`;
     return `
     <div style="margin-bottom:10px" data-item-idx="${idx}">
       <div style="display:flex;gap:8px;align-items:center">
@@ -4667,7 +4732,7 @@ function renderSaleItems() {
           oninput="updateSaleItemQuiet(${idx},'unit_price',this.value)"
           style="width:90px;border:1px solid var(--border2);border-radius:6px;padding:7px 9px;font-size:12px">
         <button class="btn btn-ghost btn-sm" onclick="removeSaleItem(${idx})">${ICON_TRASH}</button>
-      </div>${stockWarn}${wacTag}
+      </div>${info}
     </div>`;
   }).join('');
   updateSaleTotals();
@@ -4678,6 +4743,7 @@ function updateSaleItem(idx, field, val) { currentSaleItems[idx][field] = field=
 // WITHOUT rebuilding the DOM, so the input never loses focus while typing.
 function updateSaleItemQuiet(idx, field, val) {
   currentSaleItems[idx][field] = parseFloat(val) || 0;
+  document.querySelectorAll('.sale-stock').forEach(el => { const v = VARIANTS.find(x => x.id === el.dataset.v); if (v) el.innerHTML = stockLine(v, -lineQty(currentSaleItems, v.id)); });
   updateSaleTotals();
 }
 function addSaleItem() { currentSaleItems.push(blankSaleItem()); renderSaleItems(); }
@@ -4694,8 +4760,11 @@ function updateSaleTotals() {
 document.addEventListener('input', e => { if (['saleFee','saleShipping','saleReturns','saleOtherDed'].includes(e.target.id)) updateSaleTotals(); });
 
 async function saveSale() {
+  const btn = document.querySelector('#tab-sale-editor .btn-primary');
+  let saved = false;
+  return runSave('Sale', btn, async () => {
   const items = currentSaleItems.filter(it => it.variant_id && it.qty > 0);
-  if (!items.length) { alert('Add at least one item with a variant and quantity.'); return; }
+  if (!items.length) { toast('Add at least one item with a variant and quantity.', true); return; }
   for (const it of items) {
     const v = VARIANTS.find(x => x.id === it.variant_id);
     if (v && it.qty > v.qty) { if (!confirm(`Warning: only ${v.qty} of "${v.name}" in stock, selling ${it.qty}. This will make stock negative. Continue?`)) return; }
@@ -4714,11 +4783,12 @@ async function saveSale() {
     customer: document.getElementById('saleCustomer').value.trim() || null,
     gross, fee, shipping, returns, other_deductions: other, net,
   }).select('id').single();
-  if (error) { alert('Save failed: ' + error.message); return; }
+  if (error) throw new Error(error.message);
+  saved = true;
 
   let totalCogs = 0;
   for (const it of items) {
-    await sb.from('sale_items').insert({ sale_id: sale.id, variant_id: it.variant_id, qty: it.qty, unit_price: it.unit_price });
+    await must(sb.from('sale_items').insert({ sale_id: sale.id, variant_id: it.variant_id, qty: it.qty, unit_price: it.unit_price }), 'Sale item');
     const v = VARIANTS.find(x => x.id === it.variant_id);
     totalCogs += it.qty * (Number(v?.wac) || 0);
     await applyStockMovement(it.variant_id, -it.qty, 'sale', 'sale', sale.id);
@@ -4736,17 +4806,26 @@ async function saveSale() {
     ledgerEntries.push({ entry_date: saleDate, account: 'Cost of Goods Sold', account_type: 'expense', entry_type: 'debit', amount: totalCogs, category: 'COGS', source_type: 'sale', source_id: sale.id, memo });
     ledgerEntries.push({ entry_date: saleDate, account: 'Inventory', account_type: 'asset', entry_type: 'credit', amount: totalCogs, category: 'COGS', source_type: 'sale', source_id: sale.id, memo });
   }
-  await sb.from('accounting_entries').insert(ledgerEntries);
+  await must(sb.from('accounting_entries').insert(ledgerEntries), 'Accounting entry');
   await loadProducts();
   await loadSales();
-  alert('Sale saved and stock deducted.');
+  toast('Sale saved and stock deducted.');
+  currentSaleItems = [];
+  ['saleSource', 'saleRef', 'saleCustomer'].forEach(id => document.getElementById(id).value = '');
   switchTab('sales');
+  }, () => saved);
 }
 
 /* ============ INVOICES ============ */
 let INVOICES = [];
 let currentInvoiceItems = []; // [{id, desc, qty, price, subs:[{text}], discounts:[{label,type,value}]}]
 let invoiceItemSeq = 1;
+let ieDeducted = {}; // stock this saved invoice has already taken, per variant
+function ieStockLine(item) {
+  const v = item.variant_id && VARIANTS.find(x => x.id === item.variant_id);
+  if (!v) return '';
+  return stockLine(v, docMode === 'invoice' ? (ieDeducted[v.id] || 0) - lineQty(currentInvoiceItems, v.id) : 0);
+}
 
 async function loadInvoices() {
   const { data, error } = await sb.from('invoices').select('*').order('invoice_date', { ascending: false }).order('created_at', { ascending: false });
@@ -4966,6 +5045,7 @@ function ieShowQuoteBadge(text) {
 
 async function openDocEditor(mode, docId, prefill) {
   docMode = mode;
+  ieDeducted = {};
   const isQ = mode === 'quote';
   const setV = (id, v) => { document.getElementById(id).value = v; };
   const today = todaySG();
@@ -5024,6 +5104,7 @@ async function openDocEditor(mode, docId, prefill) {
       ieLinkCustomerUI(matchedCust, isQ ? r.bike_id : null);
       const { data: items } = await sb.from(isQ ? 'quotation_items' : 'invoice_items').select('*').eq(isQ ? 'quotation_id' : 'invoice_id', docId).order(isQ ? 'position' : 'sort_order');
       currentInvoiceItems = mapItems(items);
+      if (!isQ) currentInvoiceItems.forEach(it => { if (it.variant_id) ieDeducted[it.variant_id] = (ieDeducted[it.variant_id] || 0) + (Number(it.qty) || 0); });
       if (!currentInvoiceItems.length) currentInvoiceItems = [blankInvoiceItem()];
     }
   } else if (prefill && prefill.quote) {
@@ -5156,7 +5237,6 @@ function renderInvoiceItems() {
   const el = document.getElementById('invItemsList');
   el.innerHTML = currentInvoiceItems.map((item, idx) => {
     const linkedVariant = item.variant_id ? VARIANTS.find(v => v.id === item.variant_id) : null;
-    const stockWarn = linkedVariant && docMode === 'invoice' && item.qty > linkedVariant.qty ? `Only ${linkedVariant.qty} in stock — saving will take stock negative` : '';
     const subHTML = item.subs.map((s,si) => `
       <div class="ie-sub-row">
         <input type="text" placeholder="Sub-note" value="${escapeHtml(s.text)}" oninput="updateSub(${idx},${si},this.value)" style="flex:1;background:var(--bg);border:1px dashed var(--border2);border-radius:6px;color:var(--text);padding:6px 9px;font-size:12px;font-family:inherit">
@@ -5191,7 +5271,7 @@ function renderInvoiceItems() {
         <label>${linkedVariant ? 'Deducts stock' : 'Inventory link'}</label>
         ${variantPickerHtml('invoice', idx, item.variant_id, '— No inventory link (e.g. mechanic-owned part) —')}
       </div>
-      <div id="ie-li-warn-${idx}" style="font-size:11px;color:var(--red);margin-top:3px">${stockWarn}</div>
+      <div id="ie-li-warn-${idx}" style="font-size:11px;margin-top:3px">${ieStockLine(item)}</div>
       ${subHTML}
       ${discHTML}
       <div style="margin-top:6px;display:flex;gap:12px">
@@ -5227,11 +5307,7 @@ function updateItem(idx, field, val) {
     const item = currentInvoiceItems[idx];
     const totalEl = document.getElementById('ie-li-total-'+idx);
     if (totalEl) totalEl.textContent = money(calcItemTotal(item));
-    const warnEl = document.getElementById('ie-li-warn-'+idx);
-    if (warnEl) {
-      const linkedVariant = item.variant_id ? VARIANTS.find(v => v.id === item.variant_id) : null;
-      warnEl.textContent = (linkedVariant && item.qty > linkedVariant.qty) ? `Only ${linkedVariant.qty} in stock — saving will take stock negative` : '';
-    }
+    currentInvoiceItems.forEach((x, k) => { const el = document.getElementById('ie-li-warn-'+k); if (el) el.innerHTML = ieStockLine(x); });
     document.getElementById('invGrandTotal').textContent = money(calcGrandTotal());
   }
   renderInvoicePreview();
@@ -5505,9 +5581,11 @@ async function nextInvoiceNumber() {
 }
 
 async function saveInvoice() {
+  let saved = false;
+  return runSave('Invoice', null, async () => {
   const id = document.getElementById('invId').value;
   const customerName = document.getElementById('invCustomerName').value.trim();
-  if (!customerName) { alert('Customer name is required.'); return; }
+  if (!customerName) { toast('Customer name is required.', true); return; }
   const grandTotal = calcGrandTotal();
   const discLabel = document.getElementById('invDiscLabel').value.trim();
   const discPct = parseFloat(document.getElementById('invDiscPct').value) || 0;
@@ -5546,18 +5624,23 @@ async function saveInvoice() {
   const oldStock = {}; // variant_id -> qty this invoice had already deducted before this save
   if (id) {
     const { error } = await sb.from('invoices').update(payload).eq('id', id);
-    if (error) { alert('Save failed: ' + error.message); return; }
+    if (error) throw new Error(error.message);
+    saved = true;
     // Revision: remember what THIS invoice already deducted from stock (per product variant, from the
     // saved items). Stock is NOT put back and re-deducted; only the difference is applied below, so an
     // unchanged revision leaves stock alone and added qty / new links deduct only the extra.
     const { data: oldItems } = await sb.from('invoice_items').select('variant_id, qty').eq('invoice_id', id);
     (oldItems || []).forEach(oi => { if (oi.variant_id) oldStock[oi.variant_id] = (oldStock[oi.variant_id] || 0) + (Number(oi.qty) || 0); });
-    await sb.from('accounting_entries').delete().eq('source_type', 'invoice').eq('source_id', id);
-    await sb.from('invoice_items').delete().eq('invoice_id', id);
+    await must(sb.from('accounting_entries').delete().eq('source_type', 'invoice').eq('source_id', id), 'Old accounting entries');
+    await must(sb.from('invoice_items').delete().eq('invoice_id', id), 'Old line items');
   } else {
     const { data, error } = await sb.from('invoices').insert(payload).select('id').single();
-    if (error) { alert('Save failed: ' + error.message); return; }
+    if (error) throw new Error(error.message);
     invoiceId = data.id;
+    saved = true;
+    // Remember it straight away, so pressing Save again updates this invoice instead of making a second one.
+    document.getElementById('invId').value = invoiceId;
+    document.getElementById('invSavedNo').value = invoiceNo;
   }
 
   const validItems = currentInvoiceItems.filter(it => it.desc.trim());
@@ -5568,7 +5651,7 @@ async function saveInvoice() {
   }));
   if (itemRows.length) {
     const { error: itemErr } = await sb.from('invoice_items').insert(itemRows);
-    if (itemErr) { alert('Items save failed: ' + itemErr.message); return; }
+    if (itemErr) throw new Error('Line items: ' + itemErr.message);
   }
 
   // Apply stock deduction + COGS ledger entries for items linked to inventory
@@ -5586,7 +5669,7 @@ async function saveInvoice() {
     const delta = (newStock[vid] || 0) - (oldStock[vid] || 0); // + = deduct more, - = give back
     const v = freshVariants[vid];
     if (!delta || !v) continue;
-    await sb.from('product_variants').update({ qty: (Number(v.qty) || 0) - delta }).eq('id', vid);
+    await must(sb.from('product_variants').update({ qty: (Number(v.qty) || 0) - delta }).eq('id', vid), 'Stock level');
     await logStockMove(vid, -delta, delta > 0 ? 'sale' : 'void_sale', 'invoice', invoiceId,
       (delta > 0 ? 'Used in invoice ' : 'Returned from invoice ') + fullInvoiceNo + (id ? ' (revision)' : ''));
   }
@@ -5594,10 +5677,10 @@ async function saveInvoice() {
     const v = freshVariants[it.variant_id] || VARIANTS.find(x => x.id === it.variant_id);
     if (!v) continue;
     const cogs = it.qty * (Number(v.wac) || 0);
-    await sb.from('accounting_entries').insert([
+    await must(sb.from('accounting_entries').insert([
       { entry_date: payload.invoice_date, account: 'Cost of Goods Sold', account_type: 'expense', entry_type: 'debit', amount: cogs, category: 'COGS', source_type: 'invoice', source_id: invoiceId, memo: v.name + ' x' + it.qty },
       { entry_date: payload.invoice_date, account: 'Inventory', account_type: 'asset', entry_type: 'credit', amount: cogs, category: 'COGS', source_type: 'invoice', source_id: invoiceId, memo: v.name + ' x' + it.qty },
-    ]);
+    ]), 'Cost entry');
   }
   // Revenue entry for the whole invoice, split by whether each line is a product
   // (has a linked variant — Products & Stock) or workshop/service work (labor, custom
@@ -5613,7 +5696,8 @@ async function saveInvoice() {
   ];
   if (productRevenue > 0.001) revenueEntries.push({ entry_date: payload.invoice_date, account: 'Product Revenue', account_type: 'revenue', entry_type: 'credit', amount: Math.round(productRevenue*100)/100, category: 'Sales', source_type: 'invoice', source_id: invoiceId, memo: fullInvoiceNo });
   if (workshopRevenue > 0.001) revenueEntries.push({ entry_date: payload.invoice_date, account: 'Workshop / Service Revenue', account_type: 'revenue', entry_type: 'credit', amount: Math.round(workshopRevenue*100)/100, category: 'Sales', source_type: 'invoice', source_id: invoiceId, memo: fullInvoiceNo });
-  await sb.from('accounting_entries').insert(revenueEntries);
+  await must(sb.from('accounting_entries').insert(revenueEntries), 'Revenue entry');
+  ieDeducted = { ...newStock };
 
   document.getElementById('invId').value = invoiceId;
   document.getElementById('invSavedNo').value = invoiceNo;
@@ -5627,10 +5711,12 @@ async function saveInvoice() {
   }
   await loadProducts();
   await loadInvoices();
+  renderInvoiceItems();
   const drive = await saveInvoicePdfToDrive(null);
-  alert('Invoice ' + fullInvoiceNo + ' saved' + (linkedItems.length ? ', stock updated for ' + linkedItems.length + ' item(s).' : '.') +
-    (drive.ok ? '\nPDF saved to Google Drive: ' + drive.filename : '\nWARNING: the PDF was NOT saved to Google Drive (' + drive.error + '). Press Save again to retry.'));
+  toast('Invoice ' + fullInvoiceNo + ' saved' + (linkedItems.length ? ', stock updated for ' + linkedItems.length + ' item(s).' : '.') + (drive.ok ? '\nPDF saved to Google Drive.' : ''));
+  if (!drive.ok) toast('The PDF was NOT saved to Google Drive (' + drive.error + '). Press Save again to retry.', true);
   return true;
+  }, () => saved);
 }
 
 // ---- Shared PDF engine (html2canvas + jsPDF), used by printInvoice, quickPrintInvoice,
