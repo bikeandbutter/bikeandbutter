@@ -6,39 +6,45 @@
   var data = null, panel, log, input;
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = txt; return e; }
   function scroll() { log.scrollTop = log.scrollHeight; }
-  function say(txt, me) { log.appendChild(el('div', 'cb-msg ' + (me ? 'cb-me' : 'cb-bot'), txt)); scroll(); }
-  function opts() { var o = el('div', 'cb-opts'); log.appendChild(o); return o; }
+  function clear() { Array.prototype.forEach.call(log.querySelectorAll('.cb-opts'), function (n) { n.remove(); }); }
+  function say(txt, me) { if (me) clear(); log.appendChild(el('div', 'cb-msg ' + (me ? 'cb-me' : 'cb-bot'), txt)); scroll(); }
+  function opts() { var o = el('div', 'cb-opts'); log.appendChild(o); scroll(); return o; }
   function btn(o, label, fn, cls) { var b = el('button', cls || '', label); b.type = 'button'; b.onclick = fn; o.appendChild(b); }
-  function link(o, label, href, cls) { var a = el('a', cls || '', label); a.href = href; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } o.appendChild(a); }
+  function link(o, label, href, cls) { var a = el('a', cls || '', label); a.href = href; if (/^(https?:|mailto:)/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } o.appendChild(a); }
   function wa(text) { return WA + encodeURIComponent(text); }
+  function byId(id) { return data.qs.filter(function (q) { return q.id === id; })[0]; }
+  function home() { menu('What else can I help with?'); }
   function menu(intro) {
-    say(intro || 'Hi! I can answer common questions. What do you need help with?');
+    clear(); say(intro || 'Hi! I can answer common questions. What do you need help with?');
     var o = opts();
     data.topics.forEach(function (t) { btn(o, t[1], function () { topic(t[0], t[1], false); }); });
     var s = opts();
-    data.links.forEach(function (t) { btn(s, t[1], function () { topic(t[0], t[1], true); }, 'cb-soft'); });
-    s.appendChild(Object.assign(el('a', 'cb-wa cb-soft', 'Chat on WhatsApp'), { href: wa("Hi Bike & Butter, I'd like to ask about "), target: '_blank', rel: 'noopener' }));
+    data.links.forEach(function (t) { btn(s, t[1], function () { if (t[0] === 'contact') { say(t[1], true); answer(byId(85), true); } else topic(t[0], t[1], true); }, 'cb-soft'); });
+    link(s, 'WhatsApp', wa("Hi Bike & Butter, I'd like to ask about "), 'cb-soft cb-wa');
   }
-  function topic(id, title, all, more) {
+  function topic(id, title, all) {
     say(title, true);
     var list = data.qs.filter(function (q) { return q.t === id; });
     var shown = list.filter(function (q) { return all || q.p; });
     if (!shown.length) shown = list;
-    say('Pick a question, or type your own below.');
-    qlist(shown, list, id, title);
+    say('Which one?');
+    qlist(shown, list);
   }
-  function qlist(shown, list, id, title) {
+  function qlist(shown, list) {
     var o = opts();
-    shown.forEach(function (q) { btn(o, q.q, function () { answer(q); }); });
-    if (shown.length < list.length) btn(o, 'More questions…', function () { say('More questions', true); qlist(list, list, id, title); }, 'cb-soft');
-    btn(o, '← Main menu', function () { menu('What else can I help with?'); }, 'cb-soft');
+    shown.forEach(function (q) { btn(o, q.s, function () { answer(q); }); });
+    if (shown.length < list.length) btn(o, 'More…', function () { say('More', true); say('Which one?'); qlist(list, list); }, 'cb-soft');
+    btn(o, 'Menu', home, 'cb-soft');
   }
-  function answer(q) {
-    say(q.q, true); say(q.a);
+  function answer(q, quiet) {
+    if (!quiet) say(q.s, true);
+    say(q.a);
     var o = opts();
-    if (q.b) link(o, q.b[0], q.b[1]);
-    link(o, 'Chat on WhatsApp', wa("Hi Bike & Butter, I'd like to ask: " + q.q), 'cb-wa');
-    btn(o, '← Main menu', function () { menu('What else can I help with?'); }, 'cb-soft');
+    if (q.b) link(o, q.b[0], q.b[1], 'cb-main');
+    link(o, 'WhatsApp us', wa("Hi Bike & Butter, I'd like to ask: " + q.q), 'cb-wa');
+    var f = (q.f || []).map(byId).filter(Boolean);
+    if (f.length) { var o2 = opts(); f.forEach(function (x) { btn(o2, x.s, function () { answer(x); }); }); btn(o2, 'Menu', home, 'cb-soft'); }
+    else btn(o, 'Menu', home, 'cb-soft');
   }
   function norm(s) { return s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }); }
   function search(txt) {
@@ -55,17 +61,15 @@
     say(txt, true);
     var hit = search(txt);
     if (!hit.length) {
-      say("I'm not sure about that one. Our team can help on WhatsApp, and I'll pass your question along.");
-      var o = opts(); link(o, 'Chat on WhatsApp', wa("Hi Bike & Butter, I'd like to ask: " + txt), 'cb-wa'); btn(o, '← Main menu', function () { menu('What else can I help with?'); }, 'cb-soft');
+      say("I'm not sure about that one. Our team can help on WhatsApp.");
+      var o = opts(); link(o, 'WhatsApp us', wa("Hi Bike & Butter, I'd like to ask: " + txt), 'cb-wa'); btn(o, 'Menu', home, 'cb-soft');
       return;
     }
-    if (hit.length === 1 || search(txt).length) { answer2(hit[0]); }
-    if (hit.length > 1) { say('Related questions:'); var o2 = opts(); hit.slice(1).forEach(function (q) { btn(o2, q.q, function () { answer(q); }); }); }
+    answer(hit[0], true);
   }
-  function answer2(q) { say(q.a); var o = opts(); if (q.b) link(o, q.b[0], q.b[1]); link(o, 'Chat on WhatsApp', wa("Hi Bike & Butter, I'd like to ask: " + q.q), 'cb-wa'); btn(o, '← Main menu', function () { menu('What else can I help with?'); }, 'cb-soft'); }
   function build() {
     panel = el('div', 'cb-panel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with Bike & Butter');
-    var h = el('div', 'cb-head'); h.appendChild(el('strong', '', 'Bike & Butter help'));
+    var h = el('div', 'cb-head'); h.appendChild(el('strong', '', 'Bike & Butter Help'));
     var x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close chat'); x.onclick = close; h.appendChild(x);
     log = el('div', 'cb-log'); log.setAttribute('aria-live', 'polite');
     var f = el('form', 'cb-form'); input = el('input'); input.type = 'text'; input.placeholder = 'Type your question…'; input.setAttribute('aria-label', 'Type your question'); input.maxLength = 200;
