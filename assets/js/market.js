@@ -62,7 +62,8 @@
     if (b.brand) ld.brand = { "@type": "Brand", name: b.brand };
     if (b.price) ld.offers = { "@type": "Offer", url: url, priceCurrency: "SGD", price: String(b.price),
       availability: b.status === "sold" ? "https://schema.org/SoldOut" : b.status === "reserved" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock",
-      seller: { "@type": "Organization", name: "Bike & Butter" } };
+      seller: { "@type": "Organization", name: "Bike & Butter" },
+      hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "SG", returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" } };
     var tag = $("#bnb-ld-bike");
     if (!tag) { tag = document.createElement("script"); tag.type = "application/ld+json"; tag.id = "bnb-ld-bike"; document.head.appendChild(tag); }
     tag.textContent = JSON.stringify(ld);

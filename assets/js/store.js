@@ -228,7 +228,13 @@
       if (p.brand) ld.brand = { "@type": "Brand", name: p.brand };
       if (p.images && p.images.length) ld.image = p.images.map(function (s) { return /^https?:/.test(s) ? s : "https://bikeandbutter.com" + s; });
       if (prices.length) ld.offers = { "@type": "Offer", url: url, priceCurrency: "SGD", price: String(Math.min.apply(null, prices)), seller: { "@type": "Organization", name: "Bike & Butter" } };
-      if (isPreorder(p) && ld.offers) ld.offers.availability = "https://schema.org/PreOrder";
+      if (ld.offers) {
+        ld.offers.availability = "https://schema.org/" + (isPreorder(p) ? "PreOrder" : "BackOrder");
+        ld.offers.hasMerchantReturnPolicy = { "@type": "MerchantReturnPolicy", applicableCountry: "SG", returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" };
+        ld.offers.shippingDetails = { "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: Math.min.apply(null, prices) >= DATA.shipping.freeOver ? 0 : DATA.shipping.flat, currency: "SGD" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "SG" } };
+      }
       var tag = document.createElement("script"); tag.type = "application/ld+json"; tag.textContent = JSON.stringify(ld); document.head.appendChild(tag);
     })();
     var variant = p.variants ? p.variants.options[0] : "";
