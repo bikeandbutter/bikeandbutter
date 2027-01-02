@@ -20,6 +20,7 @@ const PAGES = [
   ["/parts/", ["parts/index.html", "assets/data/products.json"]],
   ["/marketplace/", ["marketplace/index.html"]],
   ["/workshop/", ["workshop/index.html"]],
+  ["/bike-workshop-west-singapore/", ["bike-workshop-west-singapore/index.html"]],
   ["/book/", ["book/index.html"]],
   ["/rent/", ["rent/index.html", "assets/js/rent.js"]],
   ["/transport/", ["transport/index.html", "assets/js/transport-calc.js"]],
